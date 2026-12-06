@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahme ist Oliversum: Es wird im eigenen Repo mit Vite gebaut, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
 
 ## Starten
 
@@ -22,6 +22,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   ├── funke/               Funke (Jump & Run mit Phaser 4)
 │   │   ├── index.html       Seite, Anzeige oben, Overlays, Touch-Steuerung
 │   │   └── js/              levels.js (Level als Text), textures.js (Grafik), sound.js, game.js
+│   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0 und Phaser 4.2.1 (nur Arcade-Physik)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -43,6 +44,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Ziegelbrecher | `games/ziegelbrecher.html` | Maus oder ← →/A D bewegen, Klick/Leertaste schießt ab, P Pause, M Sound; auf dem Handy irgendwo wischen, Tippen schießt ab. 8 Level, Extras: B breiter, M mehr Bälle, L langsamer, F Feuerball, + Leben |
 | Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–7 direkt, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer) oder zu zweit |
 | Funke | `games/funke/index.html` | ← →/A D laufen, Leertaste/↑/W springen, in der Luft nochmal springen für den Doppelsprung (kostet Licht), P Pause, M Sound; auf dem Handy Steuerfeld und Sprungknopf. 3 Level, Laternen als Speicherpunkte, je 3 Sternsplitter pro Level |
+| Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
 
 ### Funke
 
@@ -50,6 +52,16 @@ Jump & Run mit [Phaser 4](https://phaser.io), eingebunden als `games/vendor/phas
 
 - **Licht** ist das Kernelement: Lichtpunkte füllen es auf, der Doppelsprung kostet etwas. In den dunkleren Leveln verglimmt es langsam, aber nie unter 20. Je mehr Licht, desto größer der sichtbare Kreis um Funke. Ein Treffer kostet Licht; wer unter 20 getroffen wird, verliert ein Leben.
 - **Level** stehen als Textzeilen in `js/levels.js`, die Zeichen sind dort oben erklärt. Ein Level besteht aus Abschnitten, die unten ausgerichtet aneinandergehängt werden. So lassen sich Abschnitte einzeln ändern, umstellen oder neu einfügen. Neue Level einfach an `F.LEVELS` anhängen. Einfacher Sprung: bis 3 Kacheln hoch und 4 weit, Doppelsprung: 5 hoch und 6 weit, Leuchtpilz: bis 9 hoch.
+
+### Oliversum
+
+3D-Weltraumspiel mit Three.js, entwickelt im Repo `oliversum` (TypeScript, Vite, Tests). In `games/oliversum/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Aktualisieren:
+
+```bash
+cd ../oliversum && npm run to-games   # baut und ersetzt games/oliversum/ komplett
+```
+
+Danach hier committen (in der Nachricht den Commit von oliversum nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 
