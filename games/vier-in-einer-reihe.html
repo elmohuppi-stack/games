@@ -88,10 +88,12 @@
   const COLS = 7, ROWS = 6, WIN = 1e6, ORDER = [3, 2, 4, 1, 5, 0, 6];
   const COLORS = { 1: ['#ffd27a', '#ffb547', '#d98a14'], 2: ['#8fd0ff', '#4dabf7', '#1c78c4'] };
   const NAMES2 = { 1: 'Sonne', 2: 'Meer' };
+  // depth: Suchtiefe · seeWin/seeBlock: Chance, einen Sieg bzw. eine Drohung in 1 zu erkennen
+  // noise: Streuung der Bewertung (größer = mehr Fehler) · blunder: Chance auf einen planlosen Zug
   const LEVELS = {
-    leicht: { depth: 2, random: 0.4 },
-    mittel: { depth: 4, random: 0 },
-    schwer: { depth: 9, random: 0 },
+    leicht: { depth: 1, seeWin: 0.6, seeBlock: 0.45, noise: 40, blunder: 0.35 },
+    mittel: { depth: 2, seeWin: 0.9, seeBlock: 0.8, noise: 12, blunder: 0.12 },
+    schwer: { depth: 5, seeWin: 1, seeBlock: 1, noise: 3, blunder: 0.03 },
   };
 
   const store = {
@@ -178,23 +180,26 @@
     return best;
   }
   function chooseMove(p) {
-    const L = LEVELS[mode];
+    const L = LEVELS[mode], o = 3 - p;
     const legal = ORDER.filter(c => h[c] < ROWS);
-    for (const c of legal) if (winsIfPlayed(c, p)) return c;      // eigenen Sieg nie verpassen
-    if (L.random && Math.random() < L.random) {
-      // Leicht: manchmal einfach irgendwo hin – aber offensichtliche Drohungen meist abwehren
-      const block = legal.find(c => winsIfPlayed(c, 3 - p));
-      if (block !== undefined && Math.random() < 0.6) return block;
-      return legal[Math.floor(Math.random() * legal.length)];
-    }
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const win = legal.find(c => winsIfPlayed(c, p));
+    if (win !== undefined && Math.random() < L.seeWin) return win;
+    const block = legal.find(c => winsIfPlayed(c, o));
+    if (block !== undefined && Math.random() < L.seeBlock) return block;
+    if (Math.random() < L.blunder) return pick(legal);
+    // Jeden Zug bewerten, dann mit Rauschen wählen – so spielt der Computer menschlicher
     let best = -Infinity, cands = [];
     for (const c of legal) {
       g[idx(c, h[c])] = p; h[c]++; moves++;
-      const v = -negamax(L.depth - 1, -Infinity, Infinity, 3 - p);
+      let v = L.depth > 1 ? -negamax(L.depth - 1, -Infinity, Infinity, o) : evaluate(p);
       moves--; h[c]--; g[idx(c, h[c])] = 0;
+      // Gewinn-/Verlustwerte stauchen, damit das Rauschen auch dort wirken kann
+      if (Math.abs(v) >= WIN) v = Math.sign(v) * 60;
+      v += (Math.random() * 2 - 1) * L.noise;
       if (v > best) { best = v; cands = [c]; } else if (v === best) cands.push(c);
     }
-    return cands[Math.floor(Math.random() * cands.length)];
+    return pick(cands);
   }
 
   // ---------- Ablauf ----------
