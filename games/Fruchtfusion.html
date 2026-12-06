@@ -39,6 +39,7 @@ select{flex:none;width:auto;color:var(--ink);font:700 16px "Baloo 2",system-ui,s
 select option{color:#123}
 .ico{flex:none;width:52px;display:grid;place-items:center;padding:0}
 .ico svg{width:26px;height:26px}
+#bAuto[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:rgba(255,210,63,.16)}
 .ico .off{display:none}.ico[aria-pressed=false] .on{display:none}.ico[aria-pressed=false] .off{display:inline}
 .stage{position:relative;width:100%;aspect-ratio:420/640;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.25)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -47,6 +48,7 @@ select option{color:#123}
 .ov h2{margin:0 0 4px;font-size:40px;line-height:1.05}
 .ov p{margin:0 0 14px;font-size:18px}
 .ov .back{display:block;margin-top:14px;color:rgba(255,255,255,.75);font-size:15px;text-decoration:none}.ov .back:hover{color:var(--acc)}.ov .legal{display:block;margin-top:8px;font-size:13px;color:rgba(255,255,255,.55)}.ov .legal a{color:inherit;text-decoration:none}.ov .legal a:hover{color:var(--acc)}
+.ov .dtxt{font-size:15px;margin:-4px auto 14px;max-width:300px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.12)}
 .ov button{min-height:48px;padding:0 26px;border-radius:14px;border:0;background:var(--acc);color:#3a2a00;font-weight:800;font-size:18px}
 @container (max-width:520px){.mini .lbl{display:none}.mini{padding:0 4px}.sc{padding:0 8px}.big{font-size:22px}select{padding:0 4px}.ico{width:44px}}
 </style>
@@ -56,11 +58,12 @@ select option{color:#123}
   <div class="mini" title="Nächste Frucht"><span class="lbl">Nächste</span><canvas id="cvNext" width="140" height="140"></canvas></div>
   <button class="mini" id="bHold" title="Frucht parken (H)"><span class="lbl">Parken</span><canvas id="cvHold" width="140" height="140"></canvas></button>
   <select id="selDiff" aria-label="Schwierigkeit"><option value="easy">Leicht</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option><option value="pro">Profi</option></select>
+  <button class="ico" id="bAuto" aria-pressed="false" aria-label="Auto-Modus: Früchte fallen von selbst" title="Auto-Modus an/aus (A): Früchte fallen nach einem Countdown von selbst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M12 13.5l2.8 1.8M9.5 2.5h5M19 6l1.5-1.5"/></svg></button>
   <button class="ico" id="bSound" aria-pressed="false" aria-label="Ton an oder aus" title="Ton an/aus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g class="on"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M17 9l5 6M22 9l-5 6"/></g></svg></button>
  </div>
  <div class="stage" id="stage">
   <canvas id="cv"></canvas>
-  <div class="ov" id="ovStart"><div><h2>Fruchtfusion</h2><p>Zielen, loslassen, verschmelzen.<br>Nichts darf über die rote Linie.</p><button id="bStart">Los geht's</button><a class="back" href="../index.html">← Alle Spiele</a><span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span></div></div>
+  <div class="ov" id="ovStart"><div><h2>Fruchtfusion</h2><p>Zielen, loslassen, verschmelzen.<br>Nichts darf über die rote Linie.<br><small>Auto-Modus (⏱ oder Taste A): Früchte fallen von selbst.</small></p><p class="dtxt" id="diffTxt"></p><button id="bStart">Los geht's</button><a class="back" href="../index.html">← Alle Spiele</a><span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span></div></div>
   <div class="ov" id="ovPause"><div><h2>Pause</h2><p>Kurz durchatmen.</p><button id="bResume">Weiter</button></div></div>
   <div class="ov" id="ovOver"><div><h2>Kiste voll!</h2><p id="overTxt"></p><button id="bAgain">Nochmal</button><a class="back" href="../index.html">← Alle Spiele</a><span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span></div></div>
  </div>
@@ -70,7 +73,8 @@ select option{color:#123}
 {
 if(!window.Matter){document.getElementById('ovStart').querySelector('p').textContent='Die Physik-Engine konnte nicht geladen werden. Bitte Seite neu laden.';}
 const {Engine,Bodies,Body,Composite,Events}=Matter;
-const W=420,H=640,DANGER=100,SPAWN_Y=52;
+const W=420,H=640,SPAWN_Y=52;
+let DANGER=100; // Höhe der roten Linie, je Schwierigkeit
 const F=[
  {n:'Kirsche',r:15,c:'#e8364a',d:'#a8162b'},
  {n:'Erdbeere',r:21,c:'#ff4d5e',d:'#c81e35'},
@@ -85,16 +89,24 @@ const F=[
  {n:'Wassermelone',r:106,c:'#3fb15a',d:'#1e6e33'}
 ];
 const DIFF={
- easy:{g:.95,w:[.42,.33,.25],cd:350,dt:4200,ghost:true,hold:true,txt:'Nur 3 Startfrüchte, langsamer Fall, 4 s Zeit an der Linie.'},
- normal:{g:1.15,w:[.3,.27,.2,.14,.09],cd:450,dt:2600,ghost:true,hold:true,txt:'5 Startfrüchte, 2,6 s Zeit an der Linie.'},
- hard:{g:1.45,w:[.24,.22,.2,.16,.1,.08],cd:550,dt:1800,ghost:true,hold:true,txt:'6 Startfrüchte, schnellerer Fall, 1,8 s Zeit an der Linie.'},
- pro:{g:1.7,w:[.2,.18,.18,.16,.15,.13],cd:600,dt:1200,ghost:false,hold:false,txt:'6 Startfrüchte, keine Zielhilfe, kein Parken, 1,2 s Zeit.'}
+ // danger: Höhe der roten Linie (größer = weniger Platz), dt: Zeit über der Linie,
+ // cd: Mindestabstand zwischen Würfen, auto: Countdown im Auto-Modus,
+ // hint: gleiche Früchte markieren, holdEvery: nach dem Parken erst wieder nach so vielen Würfen
+ easy:{g:1.15,w:[.42,.33,.25],cd:350,dt:4200,danger:80,auto:3000,ghost:true,hint:true,hold:true,holdEvery:1,
+  txt:'Viel Platz, nur 3 Startfrüchte, 4,2 s an der Linie. Gleiche Früchte werden markiert.'},
+ normal:{g:1.15,w:[.3,.27,.2,.14,.09],cd:450,dt:2600,danger:100,auto:2400,ghost:true,hint:false,hold:true,holdEvery:1,
+  txt:'5 Startfrüchte, 2,6 s an der Linie.'},
+ hard:{g:1.15,w:[.24,.22,.2,.16,.1,.08],cd:550,dt:1800,danger:130,auto:1900,ghost:true,hint:false,hold:true,holdEvery:3,
+  txt:'Weniger Platz, 6 Startfrüchte, 1,8 s an der Linie. Parken nur alle 3 Würfe.'},
+ pro:{g:1.15,w:[.2,.18,.18,.16,.15,.13],cd:600,dt:1200,danger:155,auto:1500,ghost:false,hint:false,hold:false,holdEvery:1,
+  txt:'Wenig Platz, große Früchte häufiger, 1,2 s an der Linie. Keine Zielhilfe, kein Parken.'}
 };
 let diff='normal';try{diff=localStorage.getItem('fruchtfusion-diff')||'normal';if(!DIFF[diff])diff='normal'}catch(e){}
 let D=DIFF[diff];
+let auto=false;try{auto=localStorage.getItem('fruchtfusion-auto')==='on'}catch(e){}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-let engine,world,scale=1,dpr=1,state='start',score=0,shown=0,best=0,aimX=W/2,cur=0,next=0,hold=-1,canHold=true,lastDrop=0,
+let holdLock=0,engine,world,scale=1,dpr=1,state='start',score=0,shown=0,best=0,aimX=W/2,cur=0,next=0,hold=-1,canHold=true,lastDrop=0,
  particles=[],floats=[],queue=[],dangerT=0,combo=0,comboT=0,maxLv=0,shake=0,now=0,last=0,acc=0,soundOn=false,actx=null,idc=0,keyL=false,keyR=false;
 function loadBest(){best=0;try{best=+localStorage.getItem('fruchtfusion-best-'+diff)||0}catch(e){}$('best').textContent=best.toLocaleString('de-DE')}
 loadBest();
@@ -116,8 +128,8 @@ function makeFruit(lv,x,y,pop){
  b.lv=lv;b.born=now;b.pop=pop?now:0;b.uid=idc++;Composite.add(world,b);return b;
 }
 function reset(){
- setup();score=0;shown=0;hold=-1;canHold=true;particles=[];floats=[];queue=[];dangerT=0;combo=0;maxLv=0;aimX=W/2;
- cur=rnd();next=rnd();updateUI();drawMini();
+ setup();score=0;shown=0;hold=-1;canHold=true;holdLock=0;particles=[];floats=[];queue=[];dangerT=0;combo=0;maxLv=0;aimX=W/2;
+ cur=rnd();next=rnd();lastDrop=now;updateUI();drawMini();
 }
 function start(){reset();state='play';$('ovStart').classList.remove('on');$('ovOver').classList.remove('on');$('ovPause').classList.remove('on');initAudio()}
 
@@ -125,12 +137,12 @@ function drop(){
  if(state!=='play'||now-lastDrop<D.cd)return;
  const r=F[cur].r,x=Math.max(r+1,Math.min(W-r-1,aimX));
  const b=makeFruit(cur,x,spawnY(r),false);Body.setVelocity(b,{x:0,y:2});
- lastDrop=now;cur=next;next=rnd();canHold=true;tone(220,.05,'triangle',.08);drawMini();
+ lastDrop=now;cur=next;next=rnd();if(holdLock>0)holdLock--;canHold=holdLock<=0;tone(220,.05,'triangle',.08);drawMini();
 }
 function doHold(){
  if(state!=='play'||!canHold||!D.hold)return;
  if(hold<0){hold=cur;cur=next;next=rnd()}else{[hold,cur]=[cur,hold]}
- canHold=false;tone(520,.06,'sine',.06);drawMini();
+ canHold=false;holdLock=D.holdEvery;tone(520,.06,'sine',.06);drawMini();
 }
 function processMerges(){
  for(const [a,b] of queue){
@@ -204,7 +216,8 @@ function drawFruit(c,lv,x,y,r,ang,o={}){
 }
 function drawMini(){
  for(const [id,lv] of [['cvNext',next],['cvHold',hold]]){const c=$(id).getContext('2d');c.clearRect(0,0,140,140);if(lv<0){c.strokeStyle='rgba(255,255,255,.35)';c.setLineDash([6,6]);c.lineWidth=3;c.beginPath();c.arc(70,70,34,0,6.28);c.stroke();c.setLineDash([]);continue}
-  const r=Math.min(46,22+lv*6);c.globalAlpha=(id==='cvHold'&&(!canHold||!D.hold))?.45:1;drawFruit(c,lv,70,76,r,0);c.globalAlpha=1}
+  const r=Math.min(46,22+lv*6);c.globalAlpha=(id==='cvHold'&&(!canHold||!D.hold))?.45:1;drawFruit(c,lv,70,76,r,0);c.globalAlpha=1;
+  if(id==='cvHold'&&D.hold&&holdLock>0&&D.holdEvery>1){c.fillStyle='#3a2a00';c.beginPath();c.arc(112,28,24,0,6.28);c.fill();c.fillStyle='#ffd23f';c.font='800 32px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(holdLock,112,30);c.textBaseline='alphabetic'}}
 }
 function resize(){
  const rect=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
@@ -230,7 +243,12 @@ function render(near){
   if(D.ghost){c.strokeStyle='rgba(120,80,20,.35)';c.lineWidth=2;c.setLineDash([4,8]);c.beginPath();c.moveTo(x,spawnY(r)+r);c.lineTo(x,ly);c.stroke();c.setLineDash([]);
   if(ly>spawnY(r)+r){c.strokeStyle='rgba(120,80,20,.4)';c.lineWidth=2;c.beginPath();c.arc(x,ly,r,0,6.28);c.stroke()}}
   const ready=now-lastDrop>=D.cd;c.globalAlpha=ready?1:.4;drawFruit(c,cur,x,spawnY(r),r,0);c.globalAlpha=1;
+  if(auto){const k=Math.min(1,(now-lastDrop)/D.auto),rr=r+7;
+   c.lineWidth=4;c.lineCap='round';c.strokeStyle='rgba(120,80,20,.15)';c.beginPath();c.arc(x,spawnY(r),rr,0,6.2832);c.stroke();
+   c.strokeStyle=k>.75?'#e85d04':'#f0a020';c.beginPath();c.arc(x,spawnY(r),rr,-1.5708,-1.5708+6.2832*(1-k));c.stroke();c.lineCap='butt'}
  }
+ if(D.hint&&state==='play'){const a=.35+.2*Math.sin(now/300);c.strokeStyle=`rgba(255,255,255,${a+.3})`;c.lineWidth=4;c.setLineDash([7,6]);
+  for(const b of list)if(b.lv===cur){c.beginPath();c.arc(b.position.x,b.position.y,F[b.lv].r+5,0,6.28);c.stroke()}c.setLineDash([])}
  for(const b of list){const r=F[b.lv].r;let s=1;if(b.pop){const k=(now-b.pop)/180;s=k<1?.6+.4*k+Math.sin(k*3.14)*.12:1}
   drawFruit(c,b.lv,b.position.x,b.position.y,r*s,b.angle,{uid:b.uid,worry:dangerT>0&&b.position.y-r<DANGER+40})}
  particles=particles.filter(p=>now-p.t<p.l);
@@ -246,6 +264,7 @@ function loop(t){
  if(state==='play'){
   if(keyL)aimX-=dt*.35;if(keyR)aimX+=dt*.35;aimX=Math.max(0,Math.min(W,aimX));
   acc+=dt;while(acc>=8){now+=8;Engine.update(engine,8);processMerges();acc-=8}
+  if(auto&&now-lastDrop>=D.auto)drop();
  }else{acc=0}
  if(state!=='play')now+=0; // Zeit steht in der Pause
  const near=state==='play'?checkDanger(dt):false;
@@ -265,13 +284,16 @@ function pause(){if(state==='play'){state='pause';$('ovPause').classList.add('on
 addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'){keyL=true;e.preventDefault()}else if(e.key==='ArrowRight'){keyR=true;e.preventDefault()}
  else if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();if(state==='start'||state==='over')start();else drop()}
- else if(e.key==='h'||e.key==='H')doHold();else if(e.key==='p'||e.key==='P'||e.key==='Escape')pause();
+ else if(e.key==='h'||e.key==='H')doHold();else if((e.key==='a'||e.key==='A')&&!e.repeat)setAuto(!auto);else if(e.key==='p'||e.key==='P'||e.key==='Escape')pause();
 });
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keyL=false;if(e.key==='ArrowRight')keyR=false});
 $('bStart').onclick=start;$('bAgain').onclick=start;$('bResume').onclick=pause;$('bHold').onclick=doHold;
+function setAuto(on){auto=on;lastDrop=now;$('bAuto').setAttribute('aria-pressed',on);try{localStorage.setItem('fruchtfusion-auto',on?'on':'off')}catch(e){}}
+$('bAuto').onclick=()=>{setAuto(!auto);$('bAuto').blur()};
+setAuto(auto);
 $('bSound').onclick=()=>{if(!actx){initAudio();return}soundOn=!soundOn;$('bSound').setAttribute('aria-pressed',soundOn)};
 const sel=$('selDiff');
-function applyDiff(){D=DIFF[diff];sel.value=diff;sel.title=D.txt;$('bHold').disabled=!D.hold;loadBest()}
+function applyDiff(){D=DIFF[diff];DANGER=D.danger;sel.value=diff;sel.title=D.txt;$('diffTxt').textContent=sel.options[sel.selectedIndex].text+': '+D.txt;$('bHold').disabled=!D.hold;loadBest()}
 sel.onchange=()=>{diff=sel.value;try{localStorage.setItem('fruchtfusion-diff',diff)}catch(e){}applyDiff();if(state==='play'||state==='pause'||state==='over')start();else{setup();cur=rnd();next=rnd();drawMini()}sel.blur()};
 applyDiff();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});

@@ -30,7 +30,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Jedes Spiel ist
 | Spiel | Datei | Steuerung |
 |---|---|---|
 | Asteroiden-Abwehr | `games/asteroiden.html` | Pfeiltasten bewegen, Leertaste schießt, M schaltet den Sound an/aus, Enter startet |
-| Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, P pausiert |
+| Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, A schaltet den Auto-Modus (Früchte fallen nach Countdown von selbst), P pausiert |
 | Snake | `games/snake.html` | Pfeiltasten oder WASD, auf dem Handy wischen, P oder Leertaste pausiert, M schaltet den Sound an/aus |
 
 ## Neues Spiel hinzufügen
