@@ -17,6 +17,9 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Jedes Spiel ist
 │   ├── Fruchtfusion.html    Fruchtfusion
 │   ├── snake.html           Snake
 │   ├── blockfall.html       Blockfall
+│   ├── ziegelbrecher.html   Ziegelbrecher
+│   ├── vier-in-einer-reihe.html Vier in einer Reihe
+│   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2) und matter.js 0.19.0
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
 ├── docker-compose.yml       Service games-web, Port 127.0.0.1:3151
@@ -34,6 +37,8 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Jedes Spiel ist
 | Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, A schaltet den Auto-Modus (Früchte fallen nach Countdown von selbst), P pausiert |
 | Snake | `games/snake.html` | Pfeiltasten oder WASD, auf dem Handy wischen, P oder Leertaste pausiert, M schaltet den Sound an/aus |
 | Blockfall | `games/blockfall.html` | ← → bewegen, ↑/X und Z/Y drehen, ↓ schneller, Leertaste fallen lassen, C parken, P Pause, M Sound; auf dem Handy wischen, tippen, schnippen oder Knöpfe. Modi: Klassik, Sprint (40 Reihen auf Zeit), Entspannt (kein Game Over), Fünfer (Teile aus fünf Blöcken) |
+| Ziegelbrecher | `games/ziegelbrecher.html` | Maus oder ← →/A D bewegen, Klick/Leertaste schießt ab, P Pause, M Sound; auf dem Handy irgendwo wischen, Tippen schießt ab. 8 Level, Extras: B breiter, M mehr Bälle, L langsamer, F Feuerball, + Leben |
+| Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–7 direkt, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer) oder zu zweit |
 
 ## Neues Spiel hinzufügen
 

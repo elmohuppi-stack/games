@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vier in einer Reihe</title>
+<link rel="icon" href="icons/vier-in-einer-reihe.svg" type="image/svg+xml">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(ellipse at top, #1c2a55 0%, #080c1c 70%);
+    color: #eef2ff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100%; padding: 12px;
+    -webkit-user-select: none; user-select: none;
+  }
+  .game { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+  h1 {
+    text-align: center; font-size: clamp(22px, 5vw, 34px); letter-spacing: .06em;
+    background: linear-gradient(90deg, #ffb547, #f783ac, #4dabf7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bar > * {
+    height: 44px; background: rgba(255,255,255,.07); color: #eef2ff;
+    border: 1px solid rgba(255,255,255,.15); border-radius: 12px;
+    font: 600 15px system-ui, sans-serif;
+  }
+  select { flex: 1; min-width: 150px; padding: 0 10px; cursor: pointer; }
+  select option { color: #1a1033; }
+  .bar button { padding: 0 14px; cursor: pointer; }
+  .bar button:hover, select:hover { border-color: #ffb547; }
+  .bar button:disabled { opacity: .4; cursor: default; border-color: rgba(255,255,255,.15); }
+  .ico { width: 44px; padding: 0 !important; font-size: 18px; }
+  .status {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 40px; font-size: 18px; font-weight: 700; text-align: center;
+  }
+  .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  .dot.p1 { background: #ffb547; } .dot.p2 { background: #4dabf7; }
+  canvas { display: block; touch-action: manipulation; cursor: pointer; border-radius: 18px; }
+  .tally {
+    display: flex; justify-content: center; gap: 18px; font-size: 14px; color: #b9c2e6;
+    font-variant-numeric: tabular-nums;
+  }
+  .tally b { color: #eef2ff; font-size: 16px; }
+  .foot { text-align: center; font-size: 13px; color: #7480ad; line-height: 1.9; }
+  .foot a { color: inherit; text-decoration: none; }
+  .foot a:hover { color: #ffb547; }
+  kbd {
+    display: inline-block; padding: 0 6px; border-radius: 5px; font-family: inherit; font-size: 12px;
+    border: 1px solid #3a4777; background: #18213f; color: #eef2ff;
+  }
+  @media (pointer: coarse) { .kbd-only { display: none; } }
+</style>
+</head>
+<body>
+<div class="game" id="game">
+  <h1>VIER IN EINER REIHE</h1>
+  <div class="bar">
+    <select id="selMode" aria-label="Gegner">
+      <option value="leicht">Gegen Computer · Leicht</option>
+      <option value="mittel" selected>Gegen Computer · Mittel</option>
+      <option value="schwer">Gegen Computer · Schwer</option>
+      <option value="zwei">Zwei Spieler</option>
+    </select>
+    <button id="undoBtn" title="Zug zurücknehmen (Rücktaste)">↶ Zurück</button>
+    <button id="newBtn" title="Neues Spiel (N)">Neues Spiel</button>
+    <button class="ico" id="soundBtn" title="Ton an/aus (M)" aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div class="status" id="status"></div>
+  <canvas id="cv"></canvas>
+  <div class="tally" id="tally"></div>
+  <div class="foot">
+    <span class="kbd-only"><kbd>←</kbd> <kbd>→</kbd> Spalte wählen · <kbd>Enter</kbd> einwerfen · <kbd>1</kbd>–<kbd>7</kbd> direkt<br></span>
+    <a href="../index.html">← Alle Spiele</a> ·
+    <a href="https://elmarhepp.de/impressum">Impressum</a> ·
+    <a href="../datenschutz.html">Datenschutz</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const COLS = 7, ROWS = 6, WIN = 1e6, ORDER = [3, 2, 4, 1, 5, 0, 6];
+  const COLORS = { 1: ['#ffd27a', '#ffb547', '#d98a14'], 2: ['#8fd0ff', '#4dabf7', '#1c78c4'] };
+  const NAMES2 = { 1: 'Sonne', 2: 'Meer' };
+  const LEVELS = {
+    leicht: { depth: 2, random: 0.4 },
+    mittel: { depth: 4, random: 0 },
+    schwer: { depth: 9, random: 0 },
+  };
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignorieren */ } },
+  };
+
+  // ---------- Spielstand ----------
+  // g[c*ROWS + r], r = 0 ist die unterste Reihe; h[c] = Füllhöhe der Spalte
+  const g = new Uint8Array(COLS * ROWS), h = new Uint8Array(COLS);
+  const idx = (c, r) => c * ROWS + r;
+  let moves = 0, history = [], turn = 1, starter = 1, state = 'play', winLine = null;
+  let mode = store.get('vier-mode') || 'mittel';
+  if (mode !== 'zwei' && !LEVELS[mode]) mode = 'mittel';
+  let stats = {};
+  try { stats = JSON.parse(store.get('vier-stats') || '{}') || {}; } catch (e) { stats = {}; }
+  let hoverCol = 3, anim = null, thinking = false, aiTimer = null;
+
+  const vsComputer = () => mode !== 'zwei';
+  const humanTurn = () => !vsComputer() || turn === 1;
+
+  // Alle Viererfenster einmal vorberechnen (für die Bewertung)
+  const WINDOWS = [];
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++)
+    for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const w = [];
+      for (let k = 0; k < 4; k++) {
+        const cc = c + dc * k, rr = r + dr * k;
+        if (cc < 0 || cc >= COLS || rr < 0 || rr >= ROWS) break;
+        w.push(idx(cc, rr));
+      }
+      if (w.length === 4) WINDOWS.push(w);
+    }
+
+  function lineAt(c, r, p) {
+    for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const cells = [[c, r]];
+      for (const s of [1, -1]) {
+        let cc = c + dc * s, rr = r + dr * s;
+        while (cc >= 0 && cc < COLS && rr >= 0 && rr < ROWS && g[idx(cc, rr)] === p) {
+          cells.push([cc, rr]); cc += dc * s; rr += dr * s;
+        }
+      }
+      if (cells.length >= 4) return cells;
+    }
+    return null;
+  }
+
+  // ---------- Computergegner (Negamax mit Alpha-Beta) ----------
+  function winsIfPlayed(c, p) {
+    const r = h[c];
+    g[idx(c, r)] = p;
+    const w = lineAt(c, r, p) !== null;
+    g[idx(c, r)] = 0;
+    return w;
+  }
+  function evaluate(p) {
+    const o = 3 - p;
+    let s = 0;
+    for (const w of WINDOWS) {
+      let a = 0, b = 0;
+      for (const i of w) { const v = g[i]; if (v === p) a++; else if (v === o) b++; }
+      if (a && b) continue;
+      if (a === 3) s += 5; else if (a === 2) s += 2;
+      else if (b === 3) s -= 5; else if (b === 2) s -= 2;
+    }
+    for (let r = 0; r < ROWS; r++) { const v = g[idx(3, r)]; if (v === p) s += 3; else if (v === o) s -= 3; }
+    return s;
+  }
+  function negamax(depth, alpha, beta, p) {
+    if (moves === COLS * ROWS) return 0;
+    for (const c of ORDER) if (h[c] < ROWS && winsIfPlayed(c, p)) return WIN + depth;
+    if (depth === 0) return evaluate(p);
+    let best = -Infinity;
+    for (const c of ORDER) {
+      if (h[c] >= ROWS) continue;
+      g[idx(c, h[c])] = p; h[c]++; moves++;
+      const v = -negamax(depth - 1, -beta, -alpha, 3 - p);
+      moves--; h[c]--; g[idx(c, h[c])] = 0;
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function chooseMove(p) {
+    const L = LEVELS[mode];
+    const legal = ORDER.filter(c => h[c] < ROWS);
+    for (const c of legal) if (winsIfPlayed(c, p)) return c;      // eigenen Sieg nie verpassen
+    if (L.random && Math.random() < L.random) {
+      // Leicht: manchmal einfach irgendwo hin – aber offensichtliche Drohungen meist abwehren
+      const block = legal.find(c => winsIfPlayed(c, 3 - p));
+      if (block !== undefined && Math.random() < 0.6) return block;
+      return legal[Math.floor(Math.random() * legal.length)];
+    }
+    let best = -Infinity, cands = [];
+    for (const c of legal) {
+      g[idx(c, h[c])] = p; h[c]++; moves++;
+      const v = -negamax(L.depth - 1, -Infinity, Infinity, 3 - p);
+      moves--; h[c]--; g[idx(c, h[c])] = 0;
+      if (v > best) { best = v; cands = [c]; } else if (v === best) cands.push(c);
+    }
+    return cands[Math.floor(Math.random() * cands.length)];
+  }
+
+  // ---------- Ablauf ----------
+  function newGame(keepStarter) {
+    clearTimeout(aiTimer); thinking = false;
+    g.fill(0); h.fill(0); moves = 0; history = [];
+    winLine = null; anim = null; state = 'play'; lastRecord = null;
+    if (!keepStarter) starter = 3 - starter;
+    turn = starter;
+    render(); updateUI();
+    maybeComputer();
+  }
+
+  function play(c) {
+    if (state !== 'play' || anim || h[c] >= ROWS) return false;
+    const r = h[c];
+    g[idx(c, r)] = turn; h[c]++; moves++;
+    history.push(c);
+    // Fallanimation: Startpunkt oberhalb des Bretts, landet in Zeile r
+    anim = { c, r, p: turn, y: -1, v: 0, bounced: false };
+    updateUI();
+    return true;
+  }
+
+  function afterLanding(c, r, p) {
+    beep(220 + r * 40, 0.08, 'sine', 0.08, -60);
+    const line = lineAt(c, r, p);
+    if (line) {
+      winLine = line; state = 'over';
+      record(p);
+      [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.15, 'triangle', 0.06), 150 + i * 110));
+    } else if (moves === COLS * ROWS) {
+      state = 'over';
+      record(0);
+      beep(330, 0.3, 'sine', 0.05);
+    } else {
+      turn = 3 - turn;
+    }
+    updateUI();
+    maybeComputer();
+  }
+
+  function maybeComputer() {
+    if (state !== 'play' || !vsComputer() || turn !== 2 || anim) return;
+    thinking = true; updateUI();
+    const t0 = performance.now();
+    aiTimer = setTimeout(() => {
+      const c = chooseMove(2);
+      const wait = Math.max(0, 450 - (performance.now() - t0));
+      aiTimer = setTimeout(() => { thinking = false; play(c); }, wait);
+    }, 30);
+  }
+
+  const turnFor = len => len % 2 === 0 ? starter : 3 - starter;
+  function undo() {
+    if (anim || thinking || !history.length) return;
+    if (state === 'over') unrecord();
+    // gegen den Computer so weit zurück, bis wieder du am Zug bist
+    do {
+      const c = history.pop();
+      h[c]--; g[idx(c, h[c])] = 0; moves--;
+    } while (vsComputer() && history.length && turnFor(history.length) !== 1);
+    winLine = null; state = 'play';
+    turn = turnFor(history.length);
+    render(); updateUI();
+    maybeComputer();
+  }
+
+  // ---------- Statistik ----------
+  let lastRecord = null;
+  function record(winner) {
+    const s = stats[mode] || (stats[mode] = { a: 0, b: 0, d: 0 });
+    const key = winner === 0 ? 'd' : winner === 1 ? 'a' : 'b';
+    s[key]++; lastRecord = { mode, key };
+    store.set('vier-stats', JSON.stringify(stats));
+  }
+  function unrecord() {
+    if (!lastRecord) return;
+    const s = stats[lastRecord.mode];
+    if (s && s[lastRecord.key] > 0) s[lastRecord.key]--;
+    lastRecord = null;
+    store.set('vier-stats', JSON.stringify(stats));
+  }
+
+  // ---------- Anzeige ----------
+  function updateUI() {
+    const st = $('status');
+    const dot = p => `<span class="dot p${p}"></span>`;
+    if (state === 'over') {
+      if (!winLine) st.innerHTML = 'Unentschieden – das Brett ist voll.';
+      else {
+        const p = g[idx(winLine[0][0], winLine[0][1])];
+        st.innerHTML = dot(p) + (vsComputer() ? (p === 1 ? 'Gewonnen! 🎉' : 'Der Computer gewinnt.') : NAMES2[p] + ' gewinnt! 🎉');
+      }
+    } else if (vsComputer()) {
+      st.innerHTML = turn === 1 ? dot(1) + 'Du bist dran' : dot(2) + (thinking ? 'Computer denkt …' : 'Computer');
+    } else {
+      st.innerHTML = dot(turn) + NAMES2[turn] + ' ist dran';
+    }
+    const s = stats[mode] || { a: 0, b: 0, d: 0 };
+    $('tally').innerHTML = vsComputer()
+      ? `<span>Du <b>${s.a}</b></span><span>Computer <b>${s.b}</b></span><span>Unentschieden <b>${s.d}</b></span>`
+      : `<span>Sonne <b>${s.a}</b></span><span>Meer <b>${s.b}</b></span><span>Unentschieden <b>${s.d}</b></span>`;
+    $('undoBtn').disabled = !history.length || !!anim || thinking;
+  }
+
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let S = 64, dpr = 1;   // S = Größe einer Zelle
+  function resize() {
+    const availW = Math.min(innerWidth - 24, 640);
+    const availH = innerHeight - 260;
+    S = Math.max(36, Math.floor(Math.min(availW / COLS, availH / (ROWS + 1))));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = COLS * S, H = (ROWS + 1) * S;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    $('game').style.width = W + 'px';
+    render();
+  }
+
+  function disc(x, y, r, p, alpha) {
+    const [hi, mid, lo] = COLORS[p];
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    const gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    gr.addColorStop(0, hi); gr.addColorStop(0.55, mid); gr.addColorStop(1, lo);
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = r * 0.12;
+    ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  const cx = c => (c + 0.5) * S;
+  const cy = r => (ROWS - r + 0.5) * S;    // Zeile 0 unten; oberste Canvas-Zeile ist der Einwurfbereich
+
+  function render(now) {
+    now = now || performance.now();
+    const W = COLS * S, H = (ROWS + 1) * S, R = S * 0.4;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    // Vorschau des nächsten Steins über der gewählten Spalte
+    if (state === 'play' && !anim && humanTurn() && h[hoverCol] < ROWS) {
+      disc(cx(hoverCol), S * 0.5, R, turn, 0.85);
+    }
+    // gesetzte Steine
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+      const p = g[idx(c, r)];
+      if (!p || (anim && anim.c === c && anim.r === r)) continue;
+      disc(cx(c), cy(r), R, p);
+    }
+    // fallender Stein
+    if (anim) disc(cx(anim.c), anim.y, R, anim.p);
+
+    // Brett mit Löchern (gerade/ungerade Füllregel)
+    ctx.beginPath();
+    roundRect(0, S, W, ROWS * S, S * 0.28);
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+      ctx.moveTo(cx(c) + R + 2, cy(r));
+      ctx.arc(cx(c), cy(r), R + 2, 0, Math.PI * 2, true);
+    }
+    const bg = ctx.createLinearGradient(0, S, 0, H);
+    bg.addColorStop(0, '#2c3c78'); bg.addColorStop(1, '#1b2550');
+    ctx.fillStyle = bg;
+    ctx.fill('evenodd');
+    // Lochränder
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2;
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+      ctx.beginPath(); ctx.arc(cx(c), cy(r), R + 2, 0, Math.PI * 2); ctx.stroke();
+    }
+    // gewählte Spalte dezent hervorheben
+    if (state === 'play' && !anim && humanTurn()) {
+      ctx.fillStyle = 'rgba(255,255,255,.05)';
+      ctx.fillRect(hoverCol * S + 3, S + 3, S - 6, ROWS * S - 6);
+    }
+    // Siegerreihe: ruhig pulsierender Ring und Linie
+    if (winLine && !anim) {
+      const a = 0.6 + 0.4 * Math.sin(now / 260);
+      ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = S * 0.07;
+      for (const [c, r] of winLine) { ctx.beginPath(); ctx.arc(cx(c), cy(r), R * 0.86, 0, Math.PI * 2); ctx.stroke(); }
+      const sorted = winLine.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const f = sorted[0], l = sorted[sorted.length - 1];
+      ctx.lineCap = 'round'; ctx.lineWidth = S * 0.1; ctx.strokeStyle = `rgba(255,255,255,${a * 0.7})`;
+      ctx.beginPath(); ctx.moveTo(cx(f[0]), cy(f[1])); ctx.lineTo(cx(l[0]), cy(l[1])); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+  }
+  function roundRect(x, y, w, hh, r) {
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + hh, r);
+    ctx.arcTo(x + w, y + hh, x, y + hh, r);
+    ctx.arcTo(x, y + hh, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // ---------- Schleife ----------
+  let last = 0;
+  function loop(t) {
+    const dt = Math.min(0.05, (t - (last || t)) / 1000);
+    last = t;
+    step(dt);
+    render(t);
+    requestAnimationFrame(loop);
+  }
+  function step(dt) {
+    if (anim) {
+      if (anim.y < 0) anim.y = S * 0.5;
+      const target = cy(anim.r);
+      anim.v += S * 32 * dt;              // Erdanziehung in Zellen pro s²
+      anim.y += anim.v * dt;
+      if (anim.y >= target) {
+        anim.y = target;
+        if (!anim.bounced && anim.v > S * 4) { anim.v = -anim.v * 0.22; anim.bounced = true; }
+        else { const a = anim; anim = null; afterLanding(a.c, a.r, a.p); }
+      }
+    }
+  }
+
+  // ---------- Ton ----------
+  let actx = null, soundOn = store.get('vier-sound') !== 'off';
+  function initAudio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* kein Ton */ } }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+  function setSound(on) {
+    soundOn = on; store.set('vier-sound', on ? 'on' : 'off');
+    $('soundBtn').textContent = on ? '🔊' : '🔈';
+  }
+  function beep(freq, dur, type, vol, slide) {
+    if (!soundOn || !actx) return;
+    const t = actx.currentTime, o = actx.createOscillator(), gn = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ---------- Eingabe ----------
+  const colAt = e => {
+    const r = cv.getBoundingClientRect();
+    return Math.max(0, Math.min(COLS - 1, Math.floor((e.clientX - r.left) / (r.width / COLS))));
+  };
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hoverCol = colAt(e); });
+  cv.addEventListener('pointerup', e => {
+    initAudio();
+    hoverCol = colAt(e);
+    if (humanTurn() && !thinking) play(hoverCol);
+  });
+  addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowLeft') { hoverCol = (hoverCol + COLS - 1) % COLS; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { hoverCol = (hoverCol + 1) % COLS; e.preventDefault(); }
+    else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault(); initAudio();
+      if (state === 'over') newGame();
+      else if (humanTurn() && !thinking) play(hoverCol);
+    }
+    else if (/^[1-7]$/.test(e.key)) { initAudio(); hoverCol = +e.key - 1; if (humanTurn() && !thinking) play(hoverCol); }
+    else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
+    else if (e.key === 'n' || e.key === 'N') newGame();
+    else if ((e.key === 'm' || e.key === 'M') && !e.repeat) { initAudio(); setSound(!soundOn); }
+  });
+  $('newBtn').onclick = () => { initAudio(); newGame(); $('newBtn').blur(); };
+  $('undoBtn').onclick = () => { undo(); $('undoBtn').blur(); };
+  $('soundBtn').onclick = () => { initAudio(); setSound(!soundOn); $('soundBtn').blur(); };
+  const sel = $('selMode');
+  sel.value = mode;
+  sel.onchange = () => {
+    mode = sel.value; store.set('vier-mode', mode);
+    starter = 2;                 // damit beim Wechsel immer der Mensch beginnt
+    newGame();
+    sel.blur();
+  };
+  addEventListener('resize', resize);
+
+  setSound(soundOn);
+  starter = 2;
+  resize();
+  newGame();
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
