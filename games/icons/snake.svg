@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d5c34" />
+      <stop offset="100%" stop-color="#06120b" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <!-- Frucht -->
+  <circle cx="47" cy="17" r="5" fill="#ff5d6c" />
+  <!-- Schlange -->
+  <path d="M14 50h22a7 7 0 0 0 0-14H26a7 7 0 0 1 0-14h8" stroke="#9dff6a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="35" cy="22" r="6" fill="#c4ff8a" />
+  <circle cx="37" cy="20.3" r="1.4" fill="#06120b" />
+  <circle cx="37" cy="23.7" r="1.4" fill="#06120b" />
+</svg>
