@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Funke</title>
+<link rel="icon" href="../icons/funke.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../vendor/baloo2.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at top, #1d1846 0%, #05061a 70%);
+    color: #eef3ff;
+    font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+
+  .hud { display: flex; align-items: center; gap: 8px; height: 46px; max-width: 100%; }
+  .hud > div, .hud button {
+    height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
+    font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .hud .grow { flex: 1; min-width: 74px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.05; }
+  .hud .big { font-size: 20px; }
+  .hud .lbl { font-size: 11px; opacity: .7; font-weight: 500; }
+  .hud button { color: #eef3ff; cursor: pointer; font-size: 18px; width: 46px; justify-content: center; padding: 0; font-family: inherit; }
+  .hud button:hover { border-color: #e9ff6a; }
+  #stars { color: #ffd36a; letter-spacing: 1px; }
+  #lives { color: #ff8fb1; letter-spacing: 2px; }
+  #lvlName { font-size: 14px; color: #c9d2ff; }
+  .lightBox { flex-direction: column; align-items: stretch !important; justify-content: center; gap: 3px !important; width: 130px; }
+  .lightBox .lbl { line-height: 1; }
+  .bar { position: relative; height: 9px; border-radius: 99px; background: rgba(0,0,0,.45); overflow: hidden; }
+  #lightFill {
+    height: 100%; width: 60%; border-radius: 99px;
+    background: linear-gradient(90deg, #8fd44a, #f1ff7a, #fffbe0);
+    box-shadow: 0 0 10px rgba(240, 255, 140, .7);
+    transition: width .15s;
+  }
+  .bar .mark { position: absolute; left: 20%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.35); }
+  .lightBox.low #lightFill { background: linear-gradient(90deg, #ff6f91, #ffb3c8); box-shadow: 0 0 10px rgba(255, 110, 150, .7); animation: blink .6s infinite alternate; }
+  @keyframes blink { to { opacity: .45; } }
+
+  .stage { position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 18px 50px rgba(0,0,0,.5); background: #080b26; }
+  .stage canvas { display: block; touch-action: none; }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 10px; padding: 16px; text-align: center; overflow-y: auto;
+    background: rgba(5, 6, 24, .62); backdrop-filter: blur(2px);
+  }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
+  .overlay.hidden, .hidden { display: none !important; }
+  .overlay h1 {
+    font-size: clamp(30px, 7vw, 64px); line-height: 1; letter-spacing: .08em; font-weight: 800;
+    background: linear-gradient(90deg, #f1ff7a, #9fe8ff, #c9b8ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(240, 255, 140, .35));
+  }
+  .overlay p { font-size: clamp(13px, 1.8vw, 16px); color: #c3cbef; line-height: 1.45; max-width: 560px; }
+  .overlay p.small { font-size: clamp(12px, 1.5vw, 14px); }
+  .overlay .result { font-size: clamp(18px, 2.6vw, 24px); color: #eef3ff; font-weight: 700; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .overlay button.primary, .overlay button.secondary {
+    padding: 10px 30px; font-size: 18px; font-weight: 800; cursor: pointer; font-family: inherit;
+    border: none; border-radius: 999px; transition: transform .15s;
+  }
+  .overlay button.primary {
+    color: #0b0a24; background: linear-gradient(90deg, #f1ff7a, #9fe8ff);
+    box-shadow: 0 0 24px rgba(220, 255, 150, .35);
+  }
+  .overlay button.secondary { color: #eef3ff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); }
+  .overlay button.primary:hover, .overlay button.secondary:hover { transform: scale(1.05); }
+
+  .levels { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .lvlBtn {
+    display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 118px;
+    padding: 6px 12px; border-radius: 14px; cursor: pointer; font-family: inherit; color: #eef3ff;
+    background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.14);
+  }
+  .lvlBtn b { font-size: 20px; line-height: 1.1; }
+  .lvlBtn span { font-size: 14px; font-weight: 600; }
+  .lvlBtn small { font-size: 13px; color: #ffd36a; letter-spacing: 1px; }
+  .lvlBtn.sel { border-color: #e9ff6a; background: rgba(233, 255, 106, .12); box-shadow: 0 0 16px rgba(233, 255, 106, .25); }
+  .lvlBtn:disabled { opacity: .4; cursor: default; }
+
+  .bigstars { font-size: 34px; color: #ffd36a; letter-spacing: 6px; text-shadow: 0 0 16px rgba(255, 210, 100, .6); line-height: 1; }
+  .stats { border-collapse: collapse; font-size: 15px; color: #c3cbef; }
+  .stats td { padding: 1px 10px; }
+  .stats td:first-child { text-align: right; opacity: .8; }
+  .stats td:last-child { text-align: left; font-weight: 700; color: #eef3ff; font-variant-numeric: tabular-nums; }
+
+  kbd {
+    display: inline-block; padding: 0 6px; border-radius: 5px; font-family: inherit; font-size: 13px; line-height: 1.5;
+    border: 1px solid #3a3a78; background: #16163a; color: #eef3ff;
+  }
+  .backLink { color: #8b93c3; font-size: 14px; text-decoration: none; }
+  .backLink:hover { color: #e9ff6a; }
+  .legal { font-size: 12px; color: #6a7099; }
+  .legal a { color: inherit; text-decoration: none; }
+  .legal a:hover { color: #e9ff6a; }
+
+  /* Touch-Steuerung */
+  .touch { position: absolute; inset: auto 0 0 0; z-index: 4; display: flex; justify-content: space-between; align-items: flex-end; padding: 12px 14px; pointer-events: none; }
+  .touch > div {
+    pointer-events: auto; touch-action: none;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    color: rgba(255,255,255,.8); font-size: 26px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #tPad { width: 150px; height: 66px; border-radius: 33px; justify-content: space-between; padding: 0 22px; }
+  #tPad[data-dir="l"] { background: linear-gradient(90deg, rgba(233,255,106,.3), rgba(255,255,255,.1) 50%); }
+  #tPad[data-dir="r"] { background: linear-gradient(270deg, rgba(233,255,106,.3), rgba(255,255,255,.1) 50%); }
+  #tJump { width: 76px; height: 76px; border-radius: 50%; }
+  #tJump.on { background: rgba(233,255,106,.3); }
+
+  @media (pointer: coarse) { .kbd-only { display: none; } }
+  @media (pointer: fine) { .touch-only, .touch { display: none !important; } }
+  @media (max-width: 900px) { #lvlName { display: none !important; } .lightBox { width: 96px; } .hud > div { padding: 0 9px; } }
+  @media (max-width: 520px) { .lightBox .lbl { display: none; } .lightBox { width: 64px; } .hud { gap: 5px; } .hud button { width: 40px; } }
+  @media (max-height: 520px) {
+    .hud { height: 38px; }
+    .overlay { gap: 6px; padding: 10px; }
+    .overlay h1 { font-size: 34px; }
+    .overlay p { font-size: 13px; line-height: 1.35; }
+    .lvlBtn { min-width: 100px; padding: 3px 10px; }
+    .lvlBtn b { font-size: 16px; }
+    .overlay button.primary, .overlay button.secondary { padding: 7px 24px; font-size: 16px; }
+    .bigstars { font-size: 26px; }
+    .stats { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" id="hud">
+    <div class="grow"><span class="big" id="score">0</span><span class="lbl" id="best">Rekord 0</span></div>
+    <div id="lvlName">1 · Die Lichtung</div>
+    <div id="stars" title="Sternsplitter">☆☆☆</div>
+    <div id="lives" title="Leben">♥♥♥</div>
+    <div class="lightBox" id="lightBox" title="Licht"><span class="lbl">Licht</span><div class="bar"><div id="lightFill"></div><i class="mark"></i></div></div>
+    <button id="pauseBtn" title="Pause (P)" aria-label="Pause">⏸</button>
+    <button id="soundBtn" title="Ton an/aus (M)" aria-label="Ton an oder aus">🔊</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div id="startScreen" class="overlay">
+      <h1>FUNKE</h1>
+      <p>Im nächtlichen Wald sind die Lichter erloschen. Hilf dem kleinen Leuchtkäfer Funke,
+        Licht zu sammeln und die Mondblume zu erreichen. Je mehr Licht er hat, desto weiter sieht er.</p>
+      <div class="levels" id="levels"></div>
+      <button id="startBtn" class="primary">Los geht’s</button>
+      <p class="small kbd-only"><kbd>←</kbd> <kbd>→</kbd> laufen · <kbd>Leertaste</kbd> springen, in der Luft nochmal: Doppelsprung · <kbd>P</kbd> Pause · <kbd>M</kbd> Ton</p>
+      <p class="small touch-only">◀ ▶ laufen · ⤒ springen, in der Luft nochmal tippen: Doppelsprung</p>
+      <a class="backLink" href="../../index.html">← Alle Spiele</a>
+      <span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></span>
+    </div>
+
+    <div id="pauseScreen" class="overlay hidden">
+      <h1>PAUSE</h1>
+      <p>Weiter mit <kbd>P</kbd> oder <kbd>Enter</kbd></p>
+      <div class="row">
+        <button id="resumeBtn" class="primary">Weiter</button>
+        <button id="pauseMenu" class="secondary">Menü</button>
+      </div>
+    </div>
+
+    <div id="doneScreen" class="overlay hidden">
+      <h1 id="doneTitle">GESCHAFFT!</h1>
+      <p class="result" id="doneLevel"></p>
+      <div class="bigstars" id="doneStars"></div>
+      <table class="stats" id="doneStats"></table>
+      <div class="row">
+        <button id="nextBtn" class="primary">Weiter</button>
+        <button id="doneMenu" class="secondary hidden">Menü</button>
+      </div>
+    </div>
+
+    <div id="overScreen" class="overlay hidden">
+      <h1>GAME OVER</h1>
+      <p class="result" id="overMain"></p>
+      <p id="overSub"></p>
+      <div class="row">
+        <button id="retryBtn" class="primary">Nochmal</button>
+        <button id="overMenu" class="secondary">Menü</button>
+      </div>
+      <a class="backLink" href="../../index.html">← Alle Spiele</a>
+      <span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></span>
+    </div>
+
+    <div class="touch hidden" id="touch">
+      <div id="tPad" aria-label="Laufen"><span>◀</span><span>▶</span></div>
+      <div id="tJump" aria-label="Springen">⤒</div>
+    </div>
+  </div>
+</div>
+
+<script src="../vendor/phaser-4.2.1-arcade.min.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
