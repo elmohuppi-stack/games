@@ -1,0 +1,11 @@
+# Spielesammlung – statisches Frontend, keine Datenbank, kein apps-net.
+# Servicename trägt den Slug (siehe platform/ARCHITEKTUR.md 6.1).
+# Portblock 3151/3152 (siehe platform/ARCHITEKTUR.md 5).
+services:
+  games-web:
+    container_name: games-web
+    build: .
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3151}:80"
+    mem_limit: 64m
+    restart: unless-stopped

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datenschutz · Spielesammlung</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #141a3a 0%, #05060f 60%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #e8ecff; line-height: 1.6;
+    padding: 48px 24px;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 34px; margin-bottom: 8px; }
+  h2 { font-size: 20px; margin: 28px 0 8px; color: #b9c4ff; }
+  p, li { color: #c8cff0; }
+  ul { padding-left: 22px; margin-top: 6px; }
+  code { background: #141833; border: 1px solid #2a3060; border-radius: 6px; padding: 1px 6px; font-size: 14px; }
+  a { color: #7ad7ff; }
+  .back { display: inline-block; margin-bottom: 24px; text-decoration: none; }
+  footer { margin-top: 40px; font-size: 14px; color: #5a628f; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Alle Spiele</a>
+  <h1>Datenschutz</h1>
+  <p>Diese Seite beschreibt nur, was die Spielesammlung selbst verarbeitet. Alles,
+    was für alle Anwendungen unter elmarhepp.de gleich ist (Server-Protokolle,
+    Hosting, Verschlüsselung, verantwortliche Stelle und deine Rechte), steht in der
+    <a href="https://elmarhepp.de/datenschutz">gemeinsamen Datenschutzerklärung</a>.</p>
+
+  <h2>Keine Konten, keine Eingaben, keine Weitergabe</h2>
+  <p>Die Spiele laufen vollständig in deinem Browser. Es gibt keine Anmeldung, und
+    es wird nichts an den Server oder an Dritte übertragen. Schriften und Bibliotheken
+    werden von diesem Server ausgeliefert, nicht von externen Anbietern.</p>
+
+  <h2>Keine Reichweitenmessung</h2>
+  <p>Die Spielesammlung setzt keine Reichweitenmessung, keine Cookies und keine
+    Werbung ein.</p>
+
+  <h2>Speicher im Browser (localStorage)</h2>
+  <p>Damit Rekorde und Einstellungen beim nächsten Besuch noch da sind, legen die
+    Spiele einige Werte im lokalen Speicher deines Browsers ab. Sie verlassen dein
+    Gerät nicht und werden nur von dem jeweiligen Spiel gelesen:</p>
+  <ul>
+    <li><code>asteroiden-best</code>, <code>asteroiden-sound</code>: Rekord und Ton-Einstellung in Asteroiden-Abwehr</li>
+    <li><code>fruchtfusion-best-…</code>, <code>fruchtfusion-diff</code>: Rekorde je Schwierigkeitsgrad und gewählter Schwierigkeitsgrad in Fruchtfusion</li>
+    <li><code>snake-best</code>: Rekord in Snake</li>
+  </ul>
+  <p>Diese Speicherung ist für die gewünschte Funktion erforderlich (§ 25 Abs. 2 TDDDG).
+    Du kannst die Werte jederzeit löschen, indem du in deinem Browser die Websitedaten
+    für diese Seite entfernst.</p>
+
+  <footer>
+    <a href="https://elmarhepp.de/impressum">Impressum</a> ·
+    <a href="https://elmarhepp.de/datenschutz">Gemeinsame Datenschutzerklärung</a>
+  </footer>
+</main>
+</body>
+</html>

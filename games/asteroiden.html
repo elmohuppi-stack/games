@@ -57,6 +57,11 @@
   }
   button:hover { transform: scale(1.06); box-shadow: 0 0 36px rgba(160, 170, 255, 0.8); }
   #finalScore { font-size: 26px; color: #e8ecff; }
+  .backLink { color: #7a84b8; font-size: 15px; text-decoration: none; margin-top: 4px; }
+  .backLink:hover { color: #7ad7ff; }
+  .legal { font-size: 13px; color: #5a628f; }
+  .legal a { color: inherit; text-decoration: none; }
+  .legal a:hover { color: #7ad7ff; }
 </style>
 </head>
 <body>
@@ -74,6 +79,8 @@
   <h1>ASTEROIDEN-ABWEHR</h1>
   <p>Steuern mit <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> · Schießen mit <kbd>Leertaste</kbd><br>Sound an/aus mit <kbd>M</kbd></p>
   <button id="startBtn">Start</button>
+  <a class="backLink" href="../index.html">← Alle Spiele</a>
+  <span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span>
 </div>
 
 <div id="gameOverScreen" class="overlay hidden">
@@ -81,6 +88,8 @@
   <p id="finalScore"></p>
   <p id="bestScore"></p>
   <button id="restartBtn">Neustart</button>
+  <a class="backLink" href="../index.html">← Alle Spiele</a>
+  <span class="legal"><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></span>
 </div>
 
 <script>
