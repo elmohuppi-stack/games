@@ -16,6 +16,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Jedes Spiel ist
 │   ├── asteroiden.html      Asteroiden-Abwehr
 │   ├── Fruchtfusion.html    Fruchtfusion
 │   ├── snake.html           Snake
+│   ├── blockfall.html       Blockfall
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2) und matter.js 0.19.0
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
 ├── docker-compose.yml       Service games-web, Port 127.0.0.1:3151
@@ -32,6 +33,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Jedes Spiel ist
 | Asteroiden-Abwehr | `games/asteroiden.html` | Pfeiltasten bewegen, Leertaste schießt, M schaltet den Sound an/aus, Enter startet |
 | Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, A schaltet den Auto-Modus (Früchte fallen nach Countdown von selbst), P pausiert |
 | Snake | `games/snake.html` | Pfeiltasten oder WASD, auf dem Handy wischen, P oder Leertaste pausiert, M schaltet den Sound an/aus |
+| Blockfall | `games/blockfall.html` | ← → bewegen, ↑/X und Z/Y drehen, ↓ schneller, Leertaste fallen lassen, C parken, P Pause, M Sound; auf dem Handy wischen, tippen, schnippen oder Knöpfe. Modi: Klassik, Sprint (40 Reihen auf Zeit), Entspannt (kein Game Over), Fünfer (Teile aus fünf Blöcken) |
 
 ## Neues Spiel hinzufügen
 
