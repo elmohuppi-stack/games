@@ -4,7 +4,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 
 ## Starten
 
-`index.html` im Browser öffnen. Die Übersichtsseite zeigt alle Spiele als Kacheln, ein Klick startet das jeweilige Spiel.
+`index.html` im Browser öffnen. Die Übersichtsseite zeigt alle Spiele als Kacheln oder als Liste. Oben lassen sie sich durchsuchen (Taste / springt ins Suchfeld), über die Kategorie-Chips filtern (mehrere Chips = alle müssen passen) und sortieren: Empfohlen, Name, Neueste zuerst oder Zuletzt gespielt. Ansicht und Sortierung merkt sich der Browser. Ein Klick startet das jeweilige Spiel.
 
 ## Struktur
 
