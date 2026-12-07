@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahme ist Oliversum: Es wird im eigenen Repo mit Vite gebaut, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum und Mein Planet: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
 
 ## Starten
 
@@ -23,8 +23,9 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   │   ├── index.html       Seite, Anzeige oben, Overlays, Touch-Steuerung
 │   │   └── js/              levels.js (Level als Text), textures.js (Grafik), sound.js, game.js
 │   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
+│   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
-│   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0 und Phaser 4.2.1 (nur Arcade-Physik)
+│   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
 ├── docker-compose.yml       Service games-web, Port 127.0.0.1:3151
 ├── deploy.sh                Deploy auf den Server (git pull + docker compose)
@@ -45,6 +46,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–7 direkt, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer) oder zu zweit |
 | Funke | `games/funke/index.html` | ← →/A D laufen, Leertaste/↑/W springen, in der Luft nochmal springen für den Doppelsprung (kostet Licht), P Pause, M Sound; auf dem Handy Steuerfeld und Sprungknopf. 3 Level, Laternen als Speicherpunkte, je 3 Sternsplitter pro Level |
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
+| Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
 
 ### Funke
 
@@ -62,6 +64,16 @@ cd ../oliversum && npm run to-games   # baut und ersetzt games/oliversum/ komple
 ```
 
 Danach hier committen (in der Nachricht den Commit von oliversum nennen) und deployen.
+
+### Mein Planet
+
+3D-Planet mit Three.js r128, entwickelt im Repo `benweltall` (eine HTML-Datei ohne Build-Schritt, Ausbau zu mehreren Planeten geplant). In `games/benweltall/` liegt nur die Kopie, Three.js liegt als `games/vendor/three-r128.min.js` daneben. Aktualisieren:
+
+```bash
+cd ../benweltall && ./scripts/to-games.sh   # kopiert index.html (Pfade umgeschrieben), Three.js und Favicon
+```
+
+Danach hier committen (in der Nachricht den Commit von benweltall nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 
