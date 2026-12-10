@@ -22,15 +22,15 @@
   }
   header p { margin-top: 10px; color: #aab3d9; font-size: 18px; }
   .grid {
-    max-width: 1100px; margin: 0 auto;
-    display: grid; gap: 24px;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    max-width: 1200px; margin: 0 auto;
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   }
   .card {
     display: flex; flex-direction: column;
     text-decoration: none; color: inherit;
     background: rgba(20, 24, 51, 0.75);
-    border: 1px solid #2a3060; border-radius: 18px;
+    border: 1px solid #2a3060; border-radius: 14px;
     overflow: hidden;
     transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
@@ -41,21 +41,21 @@
     outline: none;
   }
   .thumb {
-    height: 150px; display: flex; align-items: center; justify-content: center;
-    font-size: 64px;
+    height: 96px; display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
   }
-  .info { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .info h2 { font-size: 21px; letter-spacing: 0.03em; }
-  .info p { color: #aab3d9; font-size: 15px; line-height: 1.5; flex: 1; }
+  .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .info h2 { font-size: 17px; letter-spacing: 0.02em; }
+  .info p { color: #aab3d9; font-size: 13px; line-height: 1.45; flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .tag {
-    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
     background: #141833; border: 1px solid #3b4270; color: #c8cff0;
   }
   .card.soon { opacity: 0.45; cursor: default; }
   .card.soon .thumb { background: #10132a; filter: grayscale(1); }
   .tools {
-    max-width: 1100px; margin: 0 auto 28px;
+    max-width: 1200px; margin: 0 auto 28px;
     display: flex; flex-direction: column; gap: 14px;
   }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -121,10 +121,10 @@
   <div class="row">
     <input class="search" id="search" type="search" placeholder="Spiel suchen …" aria-label="Spiel suchen" autocomplete="off">
     <select id="sort" aria-label="Sortierung">
-      <option value="standard">Empfohlen</option>
-      <option value="name">Name A–Z</option>
       <option value="new">Neueste zuerst</option>
+      <option value="name">Name A–Z</option>
       <option value="recent">Zuletzt gespielt</option>
+      <option value="old">Älteste zuerst</option>
     </select>
     <div class="seg" role="group" aria-label="Ansicht">
       <button id="viewGrid" type="button" title="Kachelansicht">▦ Kacheln</button>
@@ -243,8 +243,9 @@
   try { played = JSON.parse(store.get('uebersicht-gespielt') || '{}') || {}; } catch (e) { played = {}; }
   const active = new Set();
   let view = store.get('uebersicht-ansicht') === 'liste' ? 'liste' : 'kacheln';
-  sortSel.value = store.get('uebersicht-sortierung') || 'standard';
-  if (!sortSel.value) sortSel.value = 'standard';
+  // Vorgabe: die neuesten Spiele oben; ein gespeichertes "standard" (früher "Empfohlen") gibt es nicht mehr
+  sortSel.value = store.get('uebersicht-sortierung') || 'new';
+  if (!sortSel.value) sortSel.value = 'new';
 
   // Karten einmal bauen, danach nur noch filtern und umsortieren
   for (const g of GAMES) {
@@ -306,9 +307,9 @@
   chips.append(clearBtn, count);
 
   const SORTS = {
-    standard: (a, b) => a.order - b.order,
-    name: (a, b) => a.title.localeCompare(b.title, 'de'),
     new: (a, b) => b.order - a.order,
+    name: (a, b) => a.title.localeCompare(b.title, 'de'),
+    old: (a, b) => a.order - b.order,
     recent: (a, b) => (played[b.file] || 0) - (played[a.file] || 0) || a.order - b.order,
   };
 
@@ -317,7 +318,7 @@
     const shown = GAMES
       .filter(g => [...active].every(t => (g.tags || []).includes(t)))
       .filter(g => words.every(w => g.text.includes(w)))
-      .sort(SORTS[sortSel.value] || SORTS.standard);
+      .sort(SORTS[sortSel.value] || SORTS.new);
     grid.replaceChildren(...shown.map(g => g.el));
     grid.classList.toggle('list', view === 'liste');
     $('viewGrid').setAttribute('aria-pressed', view === 'kacheln');
