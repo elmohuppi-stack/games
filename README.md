@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet und Frontier: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet, Frontier und Sonnensystem: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
 
 ## Starten
 
@@ -25,6 +25,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
 │   ├── elmos-sky/           Frontier (3D-Erkundung, fertiger Vite-Build aus dem Repo elmos-sky, nicht hier bearbeiten)
+│   ├── sonnensystem/        Sonnensystem (Simulation, fertiger Vite-Build aus dem Repo sonnensystem, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -49,6 +50,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
 | Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, N zweimal Notruf (zurück zur Absturzstelle), Esc Pause mit Einstellungen (Ton, Lautstärke, FPS, Planetengröße). Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
+| Sonnensystem | `games/sonnensystem/index.html` | Planet anklicken oder in der Liste wählen öffnet den Steckbrief, Esc schließt ihn. Unten Play/Pause und Geschwindigkeit von 0,1× bis 100× (bei 1× dauert ein Erdjahr etwa zehn Sekunden). Maus, Touch und Tastatur |
 
 ### Funke
 
@@ -86,6 +88,16 @@ cd ../elmos-sky && npm run to-games   # baut und ersetzt games/elmos-sky/ komple
 ```
 
 Danach hier committen (in der Nachricht den Commit von elmos-sky nennen) und deployen.
+
+### Sonnensystem
+
+Interaktive Simulation der acht Planeten mit Daten aus dem NASA Planetary Fact Sheet, entwickelt im Repo `sonnensystem` (React, TypeScript, Vite, Tests). In `games/sonnensystem/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Aktualisieren:
+
+```bash
+cd ../sonnensystem && npm run to-games   # prüft, baut und ersetzt games/sonnensystem/ komplett
+```
+
+Danach hier committen (in der Nachricht den Commit von sonnensystem nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 
