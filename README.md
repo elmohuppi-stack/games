@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum und Mein Planet: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet und Frontier: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
 
 ## Starten
 
@@ -24,6 +24,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   │   └── js/              levels.js (Level als Text), textures.js (Grafik), sound.js, game.js
 │   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
+│   ├── elmos-sky/           Frontier (3D-Erkundung, fertiger Vite-Build aus dem Repo elmos-sky, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -46,6 +47,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–7 direkt, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer) oder zu zweit |
 | Funke | `games/funke/index.html` | ← →/A D laufen, Leertaste/↑/W springen, in der Luft nochmal springen für den Doppelsprung (kostet Licht), P Pause, M Sound; auf dem Handy Steuerfeld und Sprungknopf. 3 Level, Laternen als Speicherpunkte, je 3 Sternsplitter pro Level |
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
+| Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, Esc Pause. Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
 
 ### Funke
@@ -74,6 +76,16 @@ cd ../benweltall && ./scripts/to-games.sh   # kopiert index.html (Pfade umgeschr
 ```
 
 Danach hier committen (in der Nachricht den Commit von benweltall nennen) und deployen.
+
+### Frontier
+
+3D-Erkundungsspiel mit Three.js (Arbeitstitel), entwickelt im Repo `elmos-sky` (TypeScript, Vite, Tests). In `games/elmos-sky/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Das Gelände entsteht in Web Workern. Aktualisieren:
+
+```bash
+cd ../elmos-sky && npm run to-games   # baut und ersetzt games/elmos-sky/ komplett
+```
+
+Danach hier committen (in der Nachricht den Commit von elmos-sky nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 

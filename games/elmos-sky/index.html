@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FRONTIER</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%238fcf63'/%3E%3Cpath d='M5 16a11 11 0 0 0 22 0c-4 3-18 3-22 0z' fill='%233f8fb8'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='4' fill='none' stroke='%238ff0ff' stroke-width='1.5' transform='rotate(-20 16 16)'/%3E%3C/svg%3E" />
+    <style>:root{--panel:#121c28b8;--line:#bee1ff40;--text:#eaf2fa;--dim:#9fb3c6;--accent:#8ff0ff;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}html,body{height:100%;color:var(--text);background:#000;margin:0;overflow:hidden}canvas{display:block}.hidden{display:none!important}#start{cursor:pointer;background:radial-gradient(circle at 50% 40%,#14283c8c,#050a12d9);place-items:center;display:grid;position:fixed;inset:0}#start .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:30rem;padding:2rem 2.4rem}#start h1{letter-spacing:.3em;margin:0;font-weight:600}#start .sub{color:var(--dim);margin:.2rem 0 1.2rem}#start .go{color:var(--accent);margin-top:1.4rem;font-weight:600}#start .toggles{gap:.6rem;margin-top:1.1rem;display:flex}#start .toggles button{border:1px solid var(--accent);color:var(--text);font:inherit;cursor:pointer;background:#8ff0ff1f;border-radius:8px;flex:1;padding:.45rem .6rem;font-size:.9rem}#start .toggles button.off{border-color:var(--line);color:var(--dim);background:0 0}#start .version{color:var(--dim);margin-top:1rem;font-size:.8rem}#start .links{color:var(--dim);justify-content:space-between;margin-top:.8rem;font-size:.78rem;display:flex}#start .links a{color:inherit}table.keys{border-collapse:collapse;font-size:.92rem}table.keys td{padding:.12rem .9rem .12rem 0}table.keys td:first-child{color:var(--accent);white-space:nowrap;font-weight:600}#crosshair{pointer-events:none;background:#ffffffd9;border-radius:50%;width:4px;height:4px;margin:-2px;position:fixed;top:50%;left:50%}#hud{background:var(--panel);pointer-events:none;border-radius:10px;padding:.5rem .8rem;font-size:.85rem;position:fixed;bottom:1rem;left:1rem}#hud .place{font-weight:600}#hud .dim{color:var(--dim)}#hud .keys-hint{color:var(--dim);margin-top:.25rem;font-size:.78rem}#horizon{background:var(--panel);pointer-events:none;text-align:center;border-radius:12px;padding:.3rem .5rem .5rem;position:fixed;bottom:1rem;right:1rem}#horizon canvas{display:block}#horizon .readout{color:var(--dim);font-variant-numeric:tabular-nums;font-size:.75rem}#toast{background:var(--panel);pointer-events:none;border-radius:10px;padding:.45rem 1rem;font-size:.95rem;transition:opacity .4s;position:fixed;top:18%;left:50%;transform:translate(-50%)}#toast.off{opacity:0}#prompt{background:var(--panel);pointer-events:none;border-radius:8px;padding:.35rem .8rem;font-size:.9rem;position:fixed;bottom:22%;left:50%;transform:translate(-50%)}#version{color:#ffffff8c;pointer-events:none;font:11px ui-monospace,monospace;position:fixed;bottom:.4rem;right:.6rem}.debug{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:19rem;padding:.6rem .8rem;font-size:.78rem;position:fixed;top:.8rem;right:.8rem}.debug-title{margin-bottom:.3rem;font-weight:600}.debug-title span{color:var(--dim);font-weight:400}.debug pre{white-space:pre-wrap;margin:0 0 .5rem;font:11px/1.45 ui-monospace,monospace}.debug-row{grid-template-columns:7.5rem 1fr 2.6rem;align-items:center;gap:.4rem;margin:.15rem 0;display:grid}.debug-row output{text-align:right;color:var(--dim)}.debug-row select{grid-column:2/4}.debug button{width:100%;margin-top:.4rem}</style>
+    <script type="module" crossorigin src="./assets/index-CXdKEgsO.js"></script>
+  </head>
+  <body>
+    <div id="start">
+      <div class="card">
+        <h1>FRONTIER</h1>
+        <p class="sub">Phase 1 · Mira, an der Absturzstelle</p>
+        <table class="keys">
+          <tr><td>W A S D</td><td>gehen</td></tr>
+          <tr><td>Maus</td><td>umsehen</td></tr>
+          <tr><td>Shift</td><td>rennen</td></tr>
+          <tr><td>Leertaste</td><td>springen</td></tr>
+          <tr><td>E</td><td>ins Schiff einsteigen, gelandet aussteigen</td></tr>
+          <tr><td>V</td><td>Ansicht: 3. / 1. / 2. Person, im Schiff Cockpit</td></tr>
+          <tr><td>Mausrad</td><td>Abstand der Kamera</td></tr>
+        </table>
+        <p class="sub" style="margin-top: 0.9rem">Im Schiff</p>
+        <table class="keys">
+          <tr><td>G</td><td>starten, landen</td></tr>
+          <tr><td>W / S</td><td>Schub: langsam schweben, schneller fliegen</td></tr>
+          <tr><td>Maus</td><td>Richtung</td></tr>
+          <tr><td>Leertaste / C</td><td>steigen / sinken</td></tr>
+          <tr><td>A / D · Q / E</td><td>seitwärts · rollen</td></tr>
+          <tr><td>Shift · X</td><td>Boost · bremsen bis zum Stillstand</td></tr>
+          <tr><td>L</td><td>Landeautomatik: sucht einen Platz und landet</td></tr>
+          <tr><td>H</td><td>künstlicher Horizont an / aus</td></tr>
+          <tr><td>Pfeiltasten</td><td>wie W A S D</td></tr>
+        </table>
+        <p class="sub" style="margin-top: 0.4rem">Zu hart aufschlagen zerstört das Schiff; ein neues wartet an der Absturzstelle.</p>
+        <table class="keys" style="margin-top: 0.6rem">
+          <tr><td>F2</td><td>Debug-Panel</td></tr>
+          <tr><td>Esc</td><td>Pause, Maus frei für das Debug-Panel</td></tr>
+        </table>
+        <div class="toggles">
+          <button id="opt-sound" type="button">Geräusche: an</button>
+          <button id="opt-music" type="button">Musik: an</button>
+        </div>
+        <div class="go" id="start-go">Klicken zum Starten</div>
+        <div class="version" id="start-version"></div>
+        <div class="links"><a href="../../index.html">← Alle Spiele</a><span><a href="https://elmarhepp.de/impressum">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></span></div>
+      </div>
+    </div>
+    <div id="crosshair"></div>
+    <div id="hud"></div>
+    <div id="toast" class="off"></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="version"></div>
+  </body>
+</html>
