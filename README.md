@@ -1,6 +1,6 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet, Frontier und Sonnensystem: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet, Frontier, Sonnensystem und Periodensystem: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
 
 ## Starten
 
@@ -26,6 +26,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
 │   ├── elmos-sky/           Frontier (3D-Erkundung, fertiger Vite-Build aus dem Repo elmos-sky, nicht hier bearbeiten)
 │   ├── sonnensystem/        Sonnensystem (3D-Simulation, fertiger Vite-Build aus dem Repo sonnensystem, nicht hier bearbeiten)
+│   ├── periodensystem/      Periodensystem (3D, fertiger Vite-Build aus dem Repo periodensystem, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -51,6 +52,7 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen, F Scan-Puls, E halten analysieren, TAB Codex. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, N zweimal Notruf (zurück zur Absturzstelle); der Mond Pip ist anfliegbar und begehbar; im All Shift halten: Pulsantrieb zu Mira oder Pip, Esc Pause mit Einstellungen (Ton, Lautstärke, FPS, Planetengröße). Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
 | Sonnensystem | `games/sonnensystem/index.html` | Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Planet, Mond, Zwergplanet oder Komet anklicken, in der Liste wählen oder suchen („/“) fliegt hin und öffnet den Steckbrief; die Monde stehen in der Liste unter ihrem Planeten. Esc führt zurück zur Übersicht. Unten Datum (wählbar, „Jetzt“ springt zu heute), Play/Pause, rückwärts und Tempo von Echtzeit bis zehn Jahre pro Sekunde. Links der Maßstab: Schön, Echte Abstände, Echte Größen. Maus, Touch und Tastatur |
+| Periodensystem | `games/periodensystem/index.html` | Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Element anklicken, suchen („/“) oder mit den Pfeiltasten wandern öffnet den Steckbrief mit Foto; Esc schließt. Unten das Layout (Klassisch, Lange Form, Spirale), unter „Zeige“ eine Eigenschaft als Säulen und eine sortierbare Tabelle. `#Au` in der Adresse öffnet Gold. Maus, Touch und Tastatur |
 
 ### Funke
 
@@ -98,6 +100,16 @@ cd ../sonnensystem && npm run to-games   # prüft, baut und ersetzt games/sonnen
 ```
 
 Danach hier committen (in der Nachricht den Commit von sonnensystem nennen) und deployen.
+
+### Periodensystem
+
+Interaktives Periodensystem in 3D mit allen 118 Elementen, drei Layouts (klassisch, lange Form, Spirale) und neun Eigenschaften als Säulenlandschaft, mit Daten aus dem PubChem Periodic Table (NIH) und Fotos von Wikimedia Commons, entwickelt im Repo `periodensystem` (React, Three.js über React Three Fiber, TypeScript, Vite, Tests). In `games/periodensystem/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Die Fotos liegen mit im Build; Urheber und Lizenz stehen je Foto im Spiel. Aktualisieren:
+
+```bash
+cd ../periodensystem && npm run to-games   # prüft, baut und ersetzt games/periodensystem/ komplett
+```
+
+Danach hier committen (in der Nachricht den Commit von periodensystem nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 
