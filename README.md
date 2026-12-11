@@ -1,6 +1,8 @@
 # Spielesammlung
 
-Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet, Frontier, Sonnensystem und Periodensystem: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spiel ist eine einzelne HTML-Datei ohne Build-Schritt. Größere Spiele wie Funke liegen in einem eigenen Ordner, kommen aber ebenfalls ohne Build-Schritt aus. Ausnahmen sind Oliversum, Mein Planet und Frontier: Sie werden in eigenen Repos entwickelt, hier liegt nur die fertige Kopie. Externe Dienste gibt es nicht: Schriften und Bibliotheken liegen in `games/vendor/`.
+
+Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo `science-and-fun`). Alte Links auf `games/sonnensystem/` und `games/periodensystem/` leitet `deploy/nginx-container.conf` dorthin weiter.
 
 ## Starten
 
@@ -25,8 +27,6 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 │   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
 │   ├── elmos-sky/           Frontier (3D-Erkundung, fertiger Vite-Build aus dem Repo elmos-sky, nicht hier bearbeiten)
-│   ├── sonnensystem/        Sonnensystem (3D-Simulation, fertiger Vite-Build aus dem Repo sonnensystem, nicht hier bearbeiten)
-│   ├── periodensystem/      Periodensystem (3D, fertiger Vite-Build aus dem Repo periodensystem, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -51,8 +51,6 @@ Eine Sammlung kleiner Browser-Spiele unter `games.elmarhepp.de`. Fast jedes Spie
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
 | Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen, F Scan-Puls, E halten analysieren, TAB Codex. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, N zweimal Notruf (zurück zur Absturzstelle); der Mond Pip ist anfliegbar und begehbar; im All Shift halten: Pulsantrieb zu Mira oder Pip, Esc Pause mit Einstellungen (Ton, Lautstärke, FPS, Planetengröße). Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
-| Sonnensystem | `games/sonnensystem/index.html` | Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Planet, Mond, Zwergplanet, Komet oder Raumsonde anklicken, in der Liste wählen oder suchen („/“) fliegt hin und öffnet den Steckbrief, unter „Weiter draußen“ auch zu Heliosphäre und Oortscher Wolke; die Monde stehen in der Liste unter ihrem Planeten. Esc führt zurück zur Übersicht. Unten Datum (wählbar, „Jetzt“ springt zu heute), Play/Pause, rückwärts, Tempo von Echtzeit bis zehn Jahre pro Sekunde und „Echte Drehung“ für die ungebremste Eigendrehung. Links der Maßstab: Schön, Echte Abstände, Echte Größen. Im Steckbrief „Losschicken“ für einen Lichtstrahl in echter Lichtgeschwindigkeit; „Ereignisse“ listet kommende Finsternisse und Planetenbegegnungen, ein Klick springt hin. „Tour“ fliegt in zehn Stationen von der Sonne bis Pluto; der Lautsprecherknopf schaltet Hintergrundklang und echte Aufnahmen von Raumsonden ein. Unter dem Maßstab springen Knöpfe zu Planeten, Oortscher Wolke, Nachbarsternen, Milchstraße und Lokaler Gruppe; ein Klick auf einen Stern- oder Galaxiennamen fliegt hin, „Sonne · Sie sind hier“ zurück zu den Nachbarsternen, „Milchstraße · Sie sind hier“ zurück zur Milchstraße. Im Steckbrief zeigt „Du auf …“ nach Geburtstag und Gewicht das eigene Alter und Gewicht dort; „Größe vergleichen“ stellt zwei Körper maßstabsgetreu nebeneinander. Maus, Touch und Tastatur |
-| Periodensystem | `games/periodensystem/index.html` | Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Element anklicken, suchen („/“) oder mit den Pfeiltasten wandern öffnet den Steckbrief mit Foto; Esc schließt. Unten das Layout (Klassisch, Lange Form, Spirale), unter „Zeige“ eine Eigenschaft als Säulen und eine sortierbare Tabelle. `#Au` in der Adresse öffnet Gold. Maus, Touch und Tastatur |
 
 ### Funke
 
@@ -90,26 +88,6 @@ cd ../elmos-sky && npm run to-games   # baut und ersetzt games/elmos-sky/ komple
 ```
 
 Danach hier committen (in der Nachricht den Commit von elmos-sky nennen) und deployen.
-
-### Sonnensystem
-
-Interaktive 3D-Simulation der acht Planeten, Plutos, von 22 Monden, von Ceres, Vesta, Eris, Haumea, Makemake und rund 33.000 Körpern im Asteroiden- und Kuipergürtel, Komet Halley mit Schweif, der Heliosphäre mit Voyager 1 und 2, der Oortschen Wolke und dem hypothetischen Planeten Neun, dazu eine Erde mit Tag- und Nachtseite, Stadtlichtern und Wolken, eine brodelnde Sonne mit Korona und Schatten am Saturnring, ein Lichtstrahl in echter Lichtgeschwindigkeit und eine Liste kommender Finsternisse, Transits, Konjunktionen und Planetenparaden, eine geführte Tour, echte Klänge von Raumsonden, die 981 Nachbarsterne bis 50 Lichtjahre und ein Modell der Milchstraße nach Messungen (Spiralarme nach Reid u. a. 2019, ausdrücklich kein Foto) und die Lokale Gruppe mit 95 Galaxien nach dem Katalog von McConnachie 2012, dazu das eigene Alter und Gewicht auf anderen Welten und ein Größenvergleich zweier Körper, mit Daten aus dem NASA Planetary Fact Sheet und der JPL Small-Body Database und echten Positionen aus astronomy-engine, entwickelt im Repo `sonnensystem` (React, Three.js über React Three Fiber, TypeScript, Vite, Tests). In `games/sonnensystem/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Die Texturen (Solar System Scope, CC BY 4.0; Pluto, Charon: NASA/JHUAPL/SwRI; Monde: NASA/USGS, gemeinfrei; Ceres, Vesta: NASA/Dawn), die Klänge (NASA/University of Iowa, CC BY) die Sterne (HYG-Datenbank, CC BY-SA 4.0) und der Galaxienkatalog (McConnachie 2012) liegen mit im Build, die Namensnennung steht im Spiel. Aktualisieren:
-
-```bash
-cd ../sonnensystem && npm run to-games   # prüft, baut und ersetzt games/sonnensystem/ komplett
-```
-
-Danach hier committen (in der Nachricht den Commit von sonnensystem nennen) und deployen.
-
-### Periodensystem
-
-Interaktives Periodensystem in 3D mit allen 118 Elementen, drei Layouts (klassisch, lange Form, Spirale) und neun Eigenschaften als Säulenlandschaft, mit Daten aus dem PubChem Periodic Table (NIH) und Fotos von Wikimedia Commons, entwickelt im Repo `periodensystem` (React, Three.js über React Three Fiber, TypeScript, Vite, Tests). In `games/periodensystem/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Die Fotos liegen mit im Build; Urheber und Lizenz stehen je Foto im Spiel. Aktualisieren:
-
-```bash
-cd ../periodensystem && npm run to-games   # prüft, baut und ersetzt games/periodensystem/ komplett
-```
-
-Danach hier committen (in der Nachricht den Commit von periodensystem nennen) und deployen.
 
 ## Neues Spiel hinzufügen
 
