@@ -24,9 +24,7 @@ Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo
 │   ├── funke/               Funke (Jump & Run mit Phaser 4)
 │   │   ├── index.html       Seite, Anzeige oben, Overlays, Touch-Steuerung
 │   │   └── js/              levels.js (Level als Text), textures.js (Grafik), sound.js, game.js
-│   ├── oliversum/           Oliversum (3D-Weltraum, fertiger Vite-Build aus dem Repo oliversum, nicht hier bearbeiten)
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
-│   ├── elmos-sky/           Frontier (3D-Erkundung, fertiger Vite-Build aus dem Repo elmos-sky, nicht hier bearbeiten)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -61,13 +59,7 @@ Jump & Run mit [Phaser 4](https://phaser.io), eingebunden als `games/vendor/phas
 
 ### Oliversum
 
-3D-Weltraumspiel mit Three.js, entwickelt im Repo `oliversum` (TypeScript, Vite, Tests). In `games/oliversum/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Aktualisieren:
-
-```bash
-cd ../oliversum && npm run to-games   # baut und ersetzt games/oliversum/ komplett
-```
-
-Danach hier committen (in der Nachricht den Commit von oliversum nennen) und deployen.
+3D-Weltraumspiel mit Three.js, entwickelt und ausgerollt im eigenen Repo `oliversum` (TypeScript, Vite, Tests). Es liegt **nicht mehr in diesem Repo**: Der Server baut es in einem eigenen Container (`oliversum-web`, Port 3191), und der Host-nginx reicht `https://games.elmarhepp.de/games/oliversum/` dorthin weiter. Die Adresse ist dieselbe geblieben, damit die Spielstände im Browser erhalten bleiben. Ausrollen und Zurückrollen: im Repo `oliversum` (Push auf `master`, Rollback über *Actions → deploy → Run workflow*). Die Karte in `index.html` verweist weiter auf `games/oliversum/index.html`.
 
 ### Mein Planet
 
@@ -81,13 +73,7 @@ Danach hier committen (in der Nachricht den Commit von benweltall nennen) und de
 
 ### Frontier
 
-3D-Erkundungsspiel mit Three.js (Arbeitstitel), entwickelt im Repo `elmos-sky` (TypeScript, Vite, Tests). In `games/elmos-sky/` liegt nur das gebaute Ergebnis, mit relativen Pfaden und ohne Zugriff auf fremde Server. Das Gelände entsteht in Web Workern. Aktualisieren:
-
-```bash
-cd ../elmos-sky && npm run to-games   # baut und ersetzt games/elmos-sky/ komplett
-```
-
-Danach hier committen (in der Nachricht den Commit von elmos-sky nennen) und deployen.
+3D-Erkundungsspiel mit Three.js (Arbeitstitel), entwickelt und ausgerollt im eigenen Repo `elmos-sky`. Wie Oliversum **nicht mehr in diesem Repo**: eigener Container (`elmos-sky-web`, Port 3181) hinter `https://games.elmarhepp.de/games/elmos-sky/`. Ausrollen und Zurückrollen im Repo `elmos-sky` (Push auf `main`, Rollback über *Actions → deploy → Run workflow*).
 
 ## Neues Spiel hinzufügen
 
