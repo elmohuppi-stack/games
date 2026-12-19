@@ -25,7 +25,7 @@ Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo
 │   │   ├── index.html       Seite, Anzeige oben, Overlays, Touch-Steuerung
 │   │   └── js/              levels.js (Level als Text), textures.js (Grafik), sound.js, game.js
 │   ├── benweltall/          Mein Planet (3D-Planet zu Fuß, Kopie aus dem Repo benweltall, nicht hier bearbeiten)
-│   ├── voxel/               Voxel Worlds: nur Route, Spiel lebt im Repo elmocraft (eigener Container voxel-web)
+│   ├── voxel/               elmocraft: nur Route, Spiel lebt im Repo elmocraft (eigener Container voxel-web)
 │   ├── icons/               Favicons der Spiele
 │   └── vendor/              lokal ausgelieferte Schrift (Baloo 2), matter.js 0.19.0, Phaser 4.2.1 (nur Arcade-Physik) und Three.js r128 (für Mein Planet)
 ├── Dockerfile               nginx-Container, kopiert nur die auszuliefernden Dateien
@@ -50,7 +50,7 @@ Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
 | Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen, F Scan-Puls, E halten analysieren, TAB Codex. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, N zweimal Notruf (zurück zur Absturzstelle); der Mond Pip ist anfliegbar und begehbar; im All T wählt ein Ziel, M zeigt die Systemkarte, Shift halten: Pulsantrieb zum Ziel (auch zu Esse, Dorn und Glas), Esc Pause mit Einstellungen (Ton, Lautstärke, FPS, Planetengröße). Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |
-| Voxel Worlds | `games/voxel/index.html` | W A S D bewegen, Space springen, Shift rennen, C schleichen, Linke Maustaste (halten) abbauen, Rechte Maustaste platzieren bzw. Werkbank/Ofen/Truhe öffnen, E Inventar, 1–9 / Mausrad Hotbar, G Flugmodus, ESC Pause. Kein Touch |
+| elmocraft | `games/voxel/index.html` | W A S D bewegen, Space springen, Shift rennen, C schleichen, Linke Maustaste (halten) abbauen, Rechte Maustaste platzieren bzw. Werkbank/Ofen/Truhe öffnen, E Inventar, 1–9 / Mausrad Hotbar, G Flugmodus, ESC Pause. Kein Touch |
 
 ### Funke
 
@@ -77,7 +77,7 @@ Danach hier committen (in der Nachricht den Commit von benweltall nennen) und de
 
 3D-Erkundungsspiel mit Three.js (Arbeitstitel), entwickelt und ausgerollt im eigenen Repo `elmos-sky`. Wie Oliversum **nicht mehr in diesem Repo**: eigener Container (`elmos-sky-web`, Port 3181) hinter `https://games.elmarhepp.de/games/elmos-sky/`. Ausrollen und Zurückrollen im Repo `elmos-sky` (Push auf `main`, Rollback über *Actions → deploy → Run workflow*).
 
-### Voxel Worlds
+### elmocraft
 
 Prozedurale Voxel-Welt mit Three.js und eigener Voxel-Engine, entwickelt und ausgerollt im Repo `elmocraft` (TypeScript, Vite, Tests). Wie Oliversum und Frontier **nicht in diesem Repo**: eigener Container (`voxel-web`, Port aus `.env`) hinter `https://games.elmarhepp.de/games/voxel/`. Die Karte in `index.html` verweist auf `games/voxel/index.html`, die Route leitet der Host-nginx dorthin weiter. Ausrollen und Zurückrollen im Repo `elmocraft` (Push auf `main`, Rollback über *Actions → deploy → Run workflow*).
 
