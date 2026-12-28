@@ -19,7 +19,7 @@
   h2 { font-size: 20px; margin: 28px 0 8px; color: #b9c4ff; }
   p, li { color: #c8cff0; }
   ul { padding-left: 22px; margin-top: 6px; }
-  code { background: #141833; border: 1px solid #2a3060; border-radius: 6px; padding: 1px 6px; font-size: 14px; }
+  code { background: #141833; border: 1px solid #2a3060; border-radius: 6px; padding: 1px 6px; font-size: 14px; overflow-wrap: anywhere; }
   a { color: #7ad7ff; }
   .back { display: inline-block; margin-bottom: 24px; text-decoration: none; }
   footer { margin-top: 40px; font-size: 14px; color: #5a628f; }
@@ -47,9 +47,11 @@
     zusammengefasst: aufgerufene Seite, Herkunftsland, Gerätetyp und Browser. Es wird kein
     Profil einzelner Personen erstellt.</p>
 
-  <h2>Speicher im Browser (localStorage)</h2>
-  <p>Damit Rekorde und Einstellungen beim nächsten Besuch noch da sind, legen die
-    Spiele einige Werte im lokalen Speicher deines Browsers ab. Sie verlassen dein
+  <h2>Speicher im Browser</h2>
+  <p>Damit Rekorde, Spielstände und Einstellungen beim nächsten Besuch noch da sind, legen
+    die Spiele einige Werte im Speicher deines Browsers ab: im localStorage, bei größeren
+    Spielständen in einer lokalen Datenbank (IndexedDB) und für einen Neustart des Spiels
+    kurzzeitig im sessionStorage. Sie verlassen dein
     Gerät nicht und werden nur von dem jeweiligen Spiel gelesen:</p>
   <ul>
     <li><code>asteroiden-best</code>, <code>asteroiden-sound</code>: Rekord und Ton-Einstellung in Asteroiden-Abwehr</li>
@@ -62,6 +64,14 @@
     <li><code>oliversum.settings.v1</code>: Steuerung, Tastenbelegung, Ton und Musik in Oliversum</li>
     <li><code>frontier.settings.v1</code>: Geräusche, Musik und künstlicher Horizont in Frontier</li>
     <li><code>benweltall.keys</code>: ob Mein Planet die großen Tasten anzeigt</li>
+    <li><code>vergessene-expedition.save.v1</code>: Spielstand samt Einstellungen in Die vergessene Expedition</li>
+    <li><code>pelagos.save</code>, <code>pelagos.sound</code>: Spielstand und Ton-Einstellungen in Pelagos; <code>pelagos.choice</code> (sessionStorage): im Menü gewählter Ort oder Übung, wird nach dem Neuladen gelöscht</li>
+    <li><code>raumschiff-dreieck:autosave</code> und Datenbank <code>scale</code> (IndexedDB): automatischer Spielstand und bis zu drei eigene Spielstände in Henry Scale Strategy</li>
+    <li><code>raumschiff-dreieck:lang</code>, <code>raumschiff-dreieck:keys</code>, <code>raumschiff-dreieck:newgame</code>, <code>raumschiff-dreieck:hints</code>, <code>raumschiff-dreieck:autopause</code>, <code>raumschiff-dreieck:logopen</code>, <code>raumschiff-dreieck:debug</code>, <code>scale.sound</code>: Sprache, Tastenbelegung, letzte Auswahl für ein neues Spiel, bereits gezeigte Hinweise, automatische Pause, geöffnetes Protokoll, Debug-Werkzeuge und Ton in Henry Scale Strategy</li>
+    <li><code>voxelverse-world-…</code>: Spielstand je Welt und Modus in Voxelverse</li>
+    <li><code>voxelverse-quality</code>, <code>voxelverse-view</code>, <code>voxelverse.hotbarHidden</code>, <code>voxelverse.onboardingHidden</code>: Grafikqualität, Kameraansicht und ausgeblendete Anzeigen in Voxelverse</li>
+    <li>Datenbank <code>elmo-gothic</code> (IndexedDB): Spielstand in Elmo-Gothic; <code>elmo-gothic.ton.v1</code>, <code>elmo-gothic.lautstaerke.v1</code>: Ton an oder aus und Lautstärken</li>
+    <li>Datenbank <code>legends-of-the-lost-island</code> (IndexedDB): Spielstände in Ritter Wackelhelm; <code>lotli.settings</code>: Mausempfindlichkeit und Lautstärke; <code>lotli.pendingLoad</code> (sessionStorage): der gerade zu ladende Spielstand, wird nach dem Laden gelöscht</li>
   </ul>
   <p>Diese Speicherung ist für die gewünschte Funktion erforderlich (§ 25 Abs. 2 TDDDG).
     Du kannst die Werte jederzeit löschen, indem du in deinem Browser die Websitedaten

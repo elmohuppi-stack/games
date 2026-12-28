@@ -106,7 +106,7 @@ Prozedurale Voxel-Welt mit Three.js und eigener Voxel-Engine, entwickelt und aus
    ```
 
 4. **Nichts von fremden Servern laden**, also kein Google Fonts und kein CDN. Schriften und Bibliotheken nach `games/vendor/` legen und relativ einbinden. Sonst geht bei jedem Aufruf die IP-Adresse an Dritte, und das müsste in der Datenschutzerklärung stehen.
-5. Speichert das Spiel etwas im `localStorage`, den Schlüssel in `datenschutz.html` ergänzen.
+5. Speichert das Spiel etwas im Browser (`localStorage`, `sessionStorage`, IndexedDB), den Schlüssel in `datenschutz.html` ergänzen.
 6. Das Spiel in die Tabelle oben in dieser README eintragen.
 
 ## Impressum und Datenschutz
@@ -114,7 +114,7 @@ Prozedurale Voxel-Welt mit Three.js und eigener Voxel-Engine, entwickelt und aus
 Es gelten die Regeln aus `platform/NEUE-APP.md`, Abschnitt 3:
 
 - Das Impressum steht nur zentral unter `https://elmarhepp.de/impressum` und wird **absolut** verlinkt. In diesem Repo steht keine Anschrift.
-- `datenschutz.html` beschreibt nur, was die Spielesammlung selbst tut: kein Konto, keine Reichweitenmessung, nur `localStorage` für Rekorde und Einstellungen. Für alles andere verweist die Seite auf `https://elmarhepp.de/datenschutz`.
+- `datenschutz.html` beschreibt nur, was die Spielesammlung selbst tut: kein Konto, Reichweitenmessung mit dem eigenen umami, Browser-Speicher (`localStorage`, `sessionStorage`, IndexedDB) für Rekorde, Spielstände und Einstellungen. Für alles andere verweist die Seite auf `https://elmarhepp.de/datenschutz`.
 - Beide Links sind von jeder Seite aus erreichbar: in der Fußzeile der Übersicht und auf den Start- und Game-Over-Bildschirmen der Spiele.
 
 ## Deployment
