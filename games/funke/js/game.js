@@ -13,7 +13,7 @@
   const PHYS = {
     gravity: 1500, run: 230, accGround: 2200, accAir: 1400, decGround: 2600,
     jump: 590, jump2: 520, maxFall: 720, coyote: 0.1, buffer: 0.13,
-    bounce: 960, stomp: 440, stompHigh: 560, minJump: 0.09,
+    bounce: 960, stomp: 440, stompHigh: 560, minJump: 0.09, glideFall: 70,
   };
   // Licht: Menge 0–100. Unter FLOOR verglimmt es nicht weiter; ein Treffer
   // unterhalb von FLOOR kostet ein Leben.
@@ -24,7 +24,7 @@
 
   F.touch = { left: false, right: false, jump: false };
   F.run = { level: 0, score: 0, lives: 3 };
-
+  F.view = { w: W, h: H };    // sichtbarer Ausschnitt, auf Touchgeräten passend zum Schirm
   const approach = (v, target, step) => (v < target ? Math.min(v + step, target) : Math.max(v - step, target));
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
@@ -51,13 +51,16 @@
       const mapW = this.mapW = rows[0].length * T;
       const mapH = this.mapH = rows.length * T;
 
+      // Kam die Pause, während die Szene noch startete, bleibt sie bestehen
+      if (!this.attract && F.UI && F.UI.state === 'pause') this.scene.pause();
+
       this.physics.world.setBounds(0, 0, mapW, mapH + 200);
       this.physics.world.setBoundsCollision(true, true, false, false);
 
       // Hintergrund
-      this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(0);
-      this.far = this.add.tileSprite(0, 0, W, H, 'treesFar').setOrigin(0).setScrollFactor(0).setDepth(1);
-      this.near = this.add.tileSprite(0, 0, W, H, 'treesNear').setOrigin(0).setScrollFactor(0).setDepth(2);
+      this.sky = this.add.image(0, 0, 'sky').setOrigin(0).setScrollFactor(0).setDepth(0);
+      this.far = this.add.tileSprite(0, 0, 1180, H, 'treesFar').setOrigin(0).setScrollFactor(0).setDepth(1);
+      this.near = this.add.tileSprite(0, 0, 1180, H, 'treesNear').setOrigin(0).setScrollFactor(0).setDepth(2);
 
       this.buildTiles();
 
@@ -69,6 +72,11 @@
       this.lanterns = [];
       this.lights = [];       // Lichtquellen, die die Dunkelheit aufhellen: { x, y, r }
       this.goal = null;
+      this.platforms = [];    // schwebende und morsche Äste
+      this.spiders = [];
+      this.boss = null;
+      this.ride = null;
+      this.clock = 0;
       let start = { x: 3 * T, y: mapH - 3 * T };
       const rand = F.rng(this.levelIndex * 101 + 5);
 
@@ -86,6 +94,12 @@
           else if (ch === 'G') this.addGoal(cx, bottom);
           else if (ch === 'M') this.addMoth(cx, cy, rand);
           else if (ch === 'S') this.addSnail(cx, bottom);
+          else if (ch === 'C') this.addCrumble(c * T, r * T);
+          else if (ch === 'H') this.addMover(c * T, r * T, 4 * T, 0, 5);
+          else if (ch === 'h') this.addMover(c * T, r * T, 6 * T, 0, 7);
+          else if (ch === 'V') this.addMover(c * T, r * T, 0, -5 * T, 6);
+          else if (ch === 'K') this.addSpider(cx, cy);
+          else if (ch === 'Q') this.addBoss(cx, bottom);
           else if (ch >= '1' && ch <= '9') this.addHint(cx, cy, level.hints[+ch - 1]);
           else if (ch === '#' && this.cell(r - 1, c) === '.' && rand() < 0.3) this.addDeco(cx, r * T, rand);
         }
@@ -110,26 +124,22 @@
       this.fxPoof = particles('spark', { lifespan: 600, speed: { min: 30, max: 130 }, scale: { start: 1.4, end: 0 }, alpha: { start: 0.9, end: 0 }, tint: 0x9a7acc }, 115);
       this.fxDust = particles('dust', { lifespan: 420, speedX: { min: -70, max: 70 }, speedY: { min: -50, max: -10 }, scale: { start: 0.8, end: 0.2 }, alpha: { start: 0.6, end: 0 } }, 28);
 
-      // Dunkelheit: eine Canvas-Textur in halber Auflösung, in die die Lichter Löcher stanzen
-      if (!this.textures.exists('dark')) this.textures.createCanvas('dark', W / 2, H / 2);
-      this.darkTex = this.textures.get('dark');
-      this.add.image(0, 0, 'dark').setOrigin(0).setScrollFactor(0).setScale(2).setDepth(100);
-
       // Glühwürmchen im Vordergrund
       this.flies = [];
       for (let i = 0; i < 22; i++) {
         const img = this.add.image(0, 0, 'spark').setScrollFactor(0).setBlendMode(ADD).setTint(0xd8ff7a).setDepth(110).setScale(0.4 + rand() * 0.6);
-        this.flies.push({ img, x: rand() * W, y: rand() * H, vx: (rand() - 0.5) * 24, ph: rand() * 6.28, sp: 0.5 + rand(), depth: 0.3 + rand() * 0.5 });
+        this.flies.push({ img, x: rand() * 1180, y: rand() * H, vx: (rand() - 0.5) * 24, ph: rand() * 6.28, sp: 0.5 + rand(), depth: 0.3 + rand() * 0.5 });
       }
 
       // Kamera
       const cam = this.cameras.main;
-      cam.setBounds(0, 0, mapW, mapH);
+      this.darkImg = null;
+      this.applyView();
       if (this.attract) {
         cam.scrollX = 0;
       } else {
         cam.startFollow(p, true, 0.12, 0.12);
-        cam.setDeadzone(140, 90);
+        cam.setDeadzone(F.view.w < 700 ? 40 : 140, 90);
         cam.fadeIn(400, 4, 5, 18);
       }
 
@@ -166,8 +176,32 @@
       this.combo = 0;
       this.lastOrb = -9;
       this.jumpTime = -9;
+      this.lastBottom = p.body.bottom;
+      this.goalHint = -9;
 
       if (!this.attract) F.UI.levelStarted(this);
+    }
+
+    // Passt Hintergrund, Dunkelheit und Kamera an die Größe des Spielfelds an
+    applyView() {
+      const { w, h } = F.view;
+      const s = Math.max(w / W, h / H);
+      this.sky.setScale(s).setPosition(w - W * s, h - H * s);
+      this.far.y = this.near.y = h - H;
+
+      // Dunkelheit: eine Canvas-Textur in halber Auflösung, in die die Lichter Löcher stanzen
+      const tw = Math.ceil(w / 2), th = Math.ceil(h / 2);
+      if (this.darkImg) { this.darkImg.destroy(); this.darkImg = null; }
+      const old = this.textures.exists('dark') ? this.textures.get('dark') : null;
+      if (!old || old.width !== tw || old.height !== th) {
+        if (old) this.textures.remove('dark');
+        this.textures.createCanvas('dark', tw, th);
+      }
+      this.darkTex = this.textures.get('dark');
+      this.darkImg = this.add.image(0, 0, 'dark').setOrigin(0).setScrollFactor(0).setScale(2).setDepth(100);
+
+      // Ist der Ausschnitt höher als die Karte, bleibt der Boden unten
+      this.cameras.main.setBounds(0, Math.min(0, this.mapH - h), this.mapW, Math.max(this.mapH, h));
     }
 
     cell(r, c) {
@@ -271,6 +305,7 @@
       const t = this.add.text(x, y, text, {
         fontFamily: FONT, fontSize: '19px', fontStyle: 'bold', color: '#eef3ff',
         stroke: '#0a0820', strokeThickness: 5, align: 'center',
+        wordWrap: IS_TOUCH ? { width: 340 } : undefined,
       }).setOrigin(0, 0.5).setDepth(118).setAlpha(0.92);
       this.tweens.add({ targets: t, y: y - 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
@@ -281,15 +316,110 @@
       if (frame === 1) this.lights.push({ x, y: top - 8, r: 38 });
     }
 
+    addPlatform(pl, key) {
+      pl.img = this.add.image(pl.x, pl.y - 2, key).setOrigin(0).setDepth(13);
+      pl.x0 = pl.oldX = pl.x;
+      pl.y0 = pl.oldY = pl.y;
+      pl.active = true;
+      this.platforms.push(pl);
+    }
+
+    addMover(x, y, dx, dy, period) {
+      const light = { x: x + 48, y: y + 6, r: 84 };
+      this.lights.push(light);
+      this.addPlatform({ x, y, w: 96, dx, dy, period, light }, 'mover');
+    }
+
+    addCrumble(x, y) {
+      this.lights.push({ x: x + 16, y: y + 6, r: 40 });
+      this.addPlatform({ x, y, w: 32, crumble: true, timer: 0 }, 'crumble');
+    }
+
+    addSpider(x, y) {
+      const thread = this.add.rectangle(x, y - 16, 1.5, 1, 0xbfb0e8, 0.6).setOrigin(0.5, 0).setDepth(24);
+      const img = this.add.sprite(x, y, 'spider', 0).setDepth(25);
+      const light = { x, y, r: 44 };
+      this.lights.push(light);
+      this.spiders.push({ img, thread, light, x, y, y0: y, state: 'idle', t: 0, alive: true });
+    }
+
+    addBoss(x, floor) {
+      const y = floor - 190;
+      const img = this.add.sprite(x, y, 'owl', 0).setDepth(26);
+      const light = { x, y, r: 130 };
+      this.lights.push(light);
+      this.boss = { img, light, x, y, x0: x, hoverY: y, floor, hp: 3, state: 'sleep', t: 0, safe: 0, tx: x, min: x - 14 * T, max: x + 14 * T, alive: true };
+    }
+
+    updatePlatforms(dt) {
+      this.clock += dt;
+      for (const pl of this.platforms) {
+        pl.oldX = pl.x; pl.oldY = pl.y;
+        if (pl.period) {
+          const k = (1 - Math.cos(this.clock * Math.PI * 2 / pl.period)) / 2;
+          pl.x = pl.x0 + pl.dx * k;
+          pl.y = pl.y0 + pl.dy * k;
+          pl.img.setPosition(pl.x, pl.y - 2);
+          pl.light.x = pl.x + 48; pl.light.y = pl.y + 6;
+        } else if (pl.timer > 0) {
+          pl.timer += dt;
+          if (pl.active) {
+            pl.img.x = pl.x + Math.sin(pl.timer * 60) * 2;
+            if (pl.timer > 0.55) {
+              pl.active = false;
+              this.fxDust.explode(6, pl.x + 16, pl.y + 8);
+              F.Sound.crumble();
+              this.tweens.add({ targets: pl.img, y: pl.y + 70, alpha: 0, duration: 450, ease: 'Quad.in' });
+            }
+          } else if (pl.timer > 3.2) this.restorePlatform(pl);
+        }
+      }
+    }
+
+    restorePlatform(pl) {
+      this.tweens.killTweensOf(pl.img);
+      pl.timer = 0;
+      pl.active = true;
+      pl.img.setPosition(pl.x, pl.y - 2).setAlpha(1);
+    }
+
+    // Äste, die nicht zur Kachelkarte gehören: tragen und mitnehmen
+    rideStep() {
+      const b = this.player.body;
+      const over = pl => b.x + b.width > pl.x + 1 && b.x < pl.x + pl.w - 1;
+      let ride = null;
+      if (b.velocity.y >= 0) {
+        const cur = this.ride;
+        if (cur && cur.active) {
+          b.position.x += cur.x - cur.oldX;
+          if (over(cur)) ride = cur;
+        }
+        if (!ride) {
+          ride = this.platforms.find(pl => pl.active && over(pl) && this.lastBottom <= pl.oldY + 3 && b.bottom >= pl.y - 1) || null;
+        }
+      }
+      if (ride) {
+        b.position.y = ride.y - b.height;
+        b.velocity.y = 0;
+        for (const pl of this.platforms) {
+          if (pl.crumble && pl.active && !pl.timer && over(pl) && Math.abs(pl.y - ride.y) < 1) pl.timer = 0.001;
+        }
+      }
+      b.setAllowGravity(!ride);
+      this.ride = ride;
+      this.lastBottom = b.bottom;
+    }
+
     // ------------------------------------------------------------ Ablauf
     update(time, delta) {
       const dt = Math.min(delta / 1000, 1 / 30);
       const t = time / 1000;
       const cam = this.cameras.main;
 
+      this.updatePlatforms(dt);
       if (this.attract) {
         cam.scrollX += 38 * dt;
-        if (cam.scrollX >= this.mapW - W - 1) cam.scrollX = 0;
+        if (cam.scrollX >= this.mapW - F.view.w - 1) cam.scrollX = 0;
       } else if (this.done) {
         const b = this.player.body;
         b.setVelocityX(b.velocity.x * 0.88);
@@ -304,7 +434,12 @@
         if (this.player.y > this.mapH + 40) this.die(true);
       }
 
-      this.updateEnemies(t);
+      this.updateEnemies(t, dt);
+      if (!this.attract) {
+        // Auf schmalen Schirmen etwas in Laufrichtung vorausschauen
+        const lead = F.view.w < 700 ? -this.facing * 70 : 0;
+        cam.followOffset.x += (lead - cam.followOffset.x) * Math.min(1, dt * 3);
+      }
       this.updateVisuals(dt, t);
       this.drawDarkness(t);
       if (!this.attract) F.UI.hud(this);
@@ -319,7 +454,8 @@
       this.jumpQueued = false;
       F.touch.queued = false;
       this.prevJump = jumpHeld;
-      const onGround = b.blocked.down;
+      this.rideStep();
+      const onGround = b.blocked.down || !!this.ride;
 
       if (onGround) {
         if (!this.wasOnGround && this.airVy > 380) {
@@ -378,6 +514,14 @@
         this.jumpCut = true;
       }
       if (vy > PHYS.maxFall) vy = PHYS.maxFall;
+      // Gleiten: Sprungtaste im Fallen gehalten
+      const gliding = !onGround && jumpHeld && vy > PHYS.glideFall && this.knock <= 0;
+      if (gliding) {
+        vy = PHYS.glideFall;
+        this.airVy = vy;
+        if (Math.random() < dt * 18) this.fxBlue.explode(1, p.x - 10 * this.facing, p.y);
+      }
+      if (vy < 0 && this.ride) { this.ride = null; b.setAllowGravity(true); }
       b.setVelocity(vx, vy);
 
       if (dir && this.knock <= 0) {
@@ -401,7 +545,21 @@
       for (const l of this.lanterns) {
         if (!l.lit && overlap(pr, l.rect)) this.lightLantern(l);
       }
-      if (this.goal && overlap(pr, this.goal.rect)) { this.complete(); return; }
+      if (this.goal && overlap(pr, this.goal.rect)) {
+        if (!this.boss || !this.boss.alive) { this.complete(); return; }
+        if (this.elapsed - this.goalHint > 2) {
+          this.goalHint = this.elapsed;
+          this.floatText(this.goal.x, this.goal.rect.y, 'Erst den Schattenkauz besiegen', '#ffb3c8');
+        }
+      }
+      for (const s of this.spiders) {
+        if (!s.alive) continue;
+        const sr = { x: s.x - 13, y: s.y - 11, w: 26, h: 24 };
+        if (!overlap(pr, sr)) continue;
+        if (b.velocity.y > 0 && b.bottom <= sr.y + 16) this.stomp(s);
+        else this.hurt(s.x);
+      }
+      this.checkBoss(pr);
 
       for (const m of this.moths) {
         if (!m.alive) continue;
@@ -479,14 +637,102 @@
       m.alive = false;
       this.lights = this.lights.filter(l => l !== m.light);
       this.fxPoof.explode(18, m.x, m.y);
+      if (m.thread) m.thread.destroy();
       this.tweens.add({ targets: m.img, scaleY: 0.2, alpha: 0, duration: 180, onComplete: () => m.img.destroy() });
       F.run.score += 25;
       this.floatText(m.x, m.y - 20, '+25');
       F.Sound.stomp();
+      this.stompBounce();
+    }
+
+    stompBounce() {
       const held = this.keys.space.isDown || this.keys.up.isDown || this.keys.w.isDown || F.touch.jump;
       this.player.body.setVelocityY(held ? -PHYS.stompHigh : -PHYS.stomp);
       this.bounced = true;
       this.canDouble = true;
+    }
+
+    checkBoss(pr) {
+      const o = this.boss, b = this.player.body;
+      if (!o || !o.alive || o.safe > 0 || o.state === 'sleep') return;
+      const r = { x: o.x - 24, y: o.y - 26, w: 48, h: 52 };
+      if (!overlap(pr, r)) return;
+      if (o.state !== 'stun') { this.hurt(o.x); return; }
+      if (b.velocity.y <= 0 || b.bottom > r.y + 26) return;
+      o.hp--;
+      o.safe = 0.9;
+      o.state = 'rise';
+      F.Sound.stomp();
+      this.fxStar.explode(22, o.x, o.y);
+      this.cameras.main.shake(180, 0.007);
+      this.stompBounce();
+      if (o.hp > 0) {
+        this.floatText(o.x, o.y - 40, o.hp === 1 ? 'Noch 1 Treffer!' : `Noch ${o.hp} Treffer`, '#ffe08a');
+        return;
+      }
+      o.alive = false;
+      this.lights = this.lights.filter(l => l !== o.light);
+      this.fxPoof.explode(60, o.x, o.y);
+      this.tweens.add({ targets: o.img, scale: 0.1, angle: 360, alpha: 0, duration: 900, onComplete: () => o.img.destroy() });
+      F.run.score += 500;
+      F.Sound.star();
+      this.floatText(o.x, o.y - 40, '+500 · Der Schattenkauz flieht!', '#ffe08a');
+    }
+
+    updateSpiders(dt) {
+      const p = this.player;
+      for (const s of this.spiders) {
+        if (!s.alive) continue;
+        s.t -= dt;
+        if (s.state === 'idle') {
+          if (!this.attract && s.t <= 0 && Math.abs(p.x - s.x) < 90 && p.y > s.y0) s.state = 'drop';
+        } else if (s.state === 'drop') {
+          s.y = Math.min(s.y0 + 4 * T, s.y + 240 * dt);
+          if (s.y >= s.y0 + 4 * T) { s.state = 'wait'; s.t = 0.7; }
+        } else if (s.state === 'wait') {
+          if (s.t <= 0) s.state = 'climb';
+        } else {
+          s.y = Math.max(s.y0, s.y - 70 * dt);
+          if (s.y <= s.y0) { s.state = 'idle'; s.t = 0.6; }
+        }
+        s.img.setPosition(s.x, s.y).setFrame(s.state === 'drop' ? 1 : 0);
+        s.thread.scaleY = Math.max(1, s.y - s.y0 + 6);
+        s.light.y = s.y;
+      }
+    }
+
+    updateBoss(dt, t) {
+      const o = this.boss, p = this.player;
+      if (!o || !o.alive) return;
+      const rage = 3 - o.hp;
+      const clampX = x => Math.max(o.min, Math.min(o.max, x));
+      o.t -= dt;
+      o.safe -= dt;
+      if (o.state === 'sleep') {
+        o.y = o.hoverY + Math.sin(t * 2) * 6;
+        if (p.x > o.min) { o.state = 'hover'; o.t = 2.2; }
+      } else if (o.state === 'hover') {
+        o.x = approach(o.x, clampX(p.x), (110 + rage * 40) * dt);
+        o.y = approach(o.y, o.hoverY + Math.sin(t * 4) * 10, 220 * dt);
+        if (o.t <= 0 && p.x > o.min && p.x < o.max && !this.dying) { o.state = 'aim'; o.t = 0.65 - rage * 0.1; F.Sound.hoot(); }
+      } else if (o.state === 'aim') {
+        o.tx = clampX(p.x);
+        if (o.t <= 0) o.state = 'swoop';
+      } else if (o.state === 'swoop') {
+        const dx = o.tx - o.x, dy = o.floor - 28 - o.y, d = Math.hypot(dx, dy), step = (330 + rage * 50) * dt;
+        if (d <= step) { o.x = o.tx; o.y = o.floor - 28; o.state = 'stun'; o.t = 2.4 - rage * 0.35; this.fxDust.explode(12, o.x, o.floor); F.Sound.land(); }
+        else { o.x += dx / d * step; o.y += dy / d * step; }
+      } else if (o.state === 'stun') {
+        if (o.t <= 0) o.state = 'rise';
+      } else {
+        o.y = approach(o.y, o.hoverY, 200 * dt);
+        if (o.y === o.hoverY) { o.state = 'hover'; o.t = 1.8 - rage * 0.3; }
+      }
+      const shake = o.state === 'aim' ? Math.sin(t * 70) * 3 : 0;
+      o.img.setPosition(o.x + shake, o.y)
+        .setFrame(o.state === 'stun' ? 2 : Math.floor(t * (o.state === 'aim' ? 14 : 6)) % 2)
+        .setAlpha(o.safe > 0 && Math.floor(t * 18) % 2 ? 0.4 : 1);
+      o.light.x = o.x; o.light.y = o.y;
     }
 
     hurt(fromX) {
@@ -497,6 +743,7 @@
       this.invuln = 1.4;
       this.knock = 0.25;
       const away = Math.sign(p.x - fromX) || -this.facing;
+      if (this.ride) { this.ride = null; p.body.setAllowGravity(true); }
       p.body.setVelocity(away * 260, -330);
       this.bounced = true;
       F.Sound.hurt();
@@ -512,6 +759,7 @@
       const p = this.player;
       p.body.setVelocity(0, 0);
       p.body.enable = false;
+      this.ride = null;
       p.anims.stop();
       if (!fell) {
         this.fxPoof.explode(20, p.x, p.y);
@@ -528,6 +776,11 @@
       const p = this.player, cp = this.checkpoint;
       p.body.enable = true;
       p.body.reset(cp.x, cp.y - 19);
+      p.body.setAllowGravity(true);
+      this.lastBottom = p.body.bottom;
+      this.platforms.forEach(pl => { if (pl.crumble) this.restorePlatform(pl); });
+      const o = this.boss;
+      if (o && o.alive) { o.state = 'sleep'; o.x = o.x0; o.y = o.hoverY; }
       p.setAlpha(1).setAngle(0);
       p.play('idle');
       this.light = Math.max(this.light, 50);
@@ -562,7 +815,9 @@
       this.time.delayedCall(1400, () => F.UI.levelDone(stats));
     }
 
-    updateEnemies(t) {
+    updateEnemies(t, dt) {
+      this.updateSpiders(dt);
+      this.updateBoss(dt, t);
       for (const m of this.moths) {
         if (!m.alive) continue;
         const a = t * m.speed + m.phase;
@@ -602,15 +857,15 @@
       for (const f of this.flies) {
         f.x += f.vx * dt;
         f.y += Math.sin(t * f.sp + f.ph) * 10 * dt;
-        const x = ((f.x - cam.scrollX * f.depth) % W + W) % W;
-        f.img.setPosition(x, f.y).setAlpha(0.15 + 0.75 * Math.abs(Math.sin(t * f.sp * 1.7 + f.ph)));
+        const x = ((f.x - cam.scrollX * f.depth) % F.view.w + F.view.w) % F.view.w;
+        f.img.setPosition(x, f.y * F.view.h / H).setAlpha(0.15 + 0.75 * Math.abs(Math.sin(t * f.sp * 1.7 + f.ph)));
       }
     }
 
     drawDarkness(t) {
       const ctx = this.darkTex.context, cam = this.cameras.main;
       const sx = cam.scrollX, sy = cam.scrollY;
-      const w = W / 2, h = H / 2;
+      const w = this.darkTex.width, h = this.darkTex.height;
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = `rgba(3, 4, 16, ${this.level.dark})`;
@@ -652,19 +907,23 @@
     sel: 0,
     last: {},
 
-    unlocked() { return Math.min(F.LEVELS.length, Math.max(1, +store.get('funke-level') || 1)); },
+    // Wer früher das letzte Level geschafft hat, bekommt auch das nächste neue frei
+    unlocked() { return Math.min(F.LEVELS.length, Math.max(1, +store.get('funke-level') || 1, this.starsBest().length + 1)); },
+    times() { try { return JSON.parse(store.get('funke-times')) || []; } catch (e) { return []; } },
     best() { return +store.get('funke-best') || 0; },
     starsBest() { try { return JSON.parse(store.get('funke-stars')) || []; } catch (e) { return []; } },
 
     show(id) {
       ['startScreen', 'pauseScreen', 'doneScreen', 'overScreen'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-      $('touch').classList.toggle('hidden', id !== null);
+      $('touch').classList.toggle('off', id !== null);
+      releaseTouch();
+      F.Sound.music(id === null);
     },
 
     scene() { return game.scene.getScene('play'); },
 
     renderLevels() {
-      const unlocked = this.unlocked(), sb = this.starsBest();
+      const unlocked = this.unlocked(), sb = this.starsBest(), times = this.times();
       const box = $('levels');
       box.innerHTML = '';
       F.LEVELS.forEach((lv, i) => {
@@ -672,7 +931,8 @@
         b.className = 'lvlBtn' + (i === this.sel ? ' sel' : '');
         b.disabled = i >= unlocked;
         const n = sb[i] || 0;
-        b.innerHTML = `<b>${i + 1}</b><span>${lv.name}</span><small>${i >= unlocked ? '🔒' : '★'.repeat(n) + '☆'.repeat(3 - n)}</small>`;
+        b.innerHTML = `<b>${i + 1}</b><span>${lv.name}</span><small>${i >= unlocked ? '🔒' : '★'.repeat(n) + '☆'.repeat(3 - n)}</small>` +
+          `<em>${times[i] ? '⏱ ' + fmtTime(times[i]) : '–'}</em>`;
         b.addEventListener('click', () => { this.sel = i; this.renderLevels(); });
         box.appendChild(b);
       });
@@ -744,10 +1004,14 @@
       $('doneTitle').textContent = last ? 'DER WALD LEUCHTET!' : 'GESCHAFFT!';
       $('doneLevel').textContent = last ? 'Du hast alle Level geschafft.' : s.name;
       $('doneStars').textContent = '★'.repeat(s.stars) + '☆'.repeat(s.starsTotal - s.stars);
-      const secs = Math.round(s.time);
+      const times = this.times();
+      const before = times[s.index];
+      const fastest = !before || s.time < before;
+      if (fastest) { times[s.index] = Math.round(s.time * 10) / 10; store.set('funke-times', JSON.stringify(times)); }
       $('doneStats').innerHTML = [
         ['Lichtpunkte', `${s.orbs} von ${s.orbsTotal}`],
-        ['Zeit', `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`],
+        ['Zeit', fmtTime(s.time)],
+        ['Bestzeit', fastest ? 'Neu!' : fmtTime(before)],
         ['Zeitbonus', '+' + s.timeBonus],
         ['Lichtbonus', '+' + s.lightBonus],
         ['Punkte', F.run.score.toLocaleString('de-DE') + (record ? ' · Rekord!' : '')],
@@ -788,6 +1052,11 @@
       game.scene.resume('play');
     },
 
+    setMusic(on) {
+      F.Sound.setMusic(on);
+      document.querySelectorAll('.musicBtn').forEach(b => { b.textContent = on ? '♪ Musik an' : '♪ Musik aus'; });
+    },
+
     setSound(on) {
       F.Sound.set(on);
       $('soundBtn').textContent = on ? '🔊' : '🔈';
@@ -801,17 +1070,43 @@
     },
   };
 
-  // Spielfeld an das Fenster anpassen (16:9)
+  const fmtTime = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
+
+  // Spielfeld an das Fenster anpassen: am Rechner 16:9, auf Touchgeräten so groß wie möglich
   function layout() {
-    const hud = $('hud');
-    const availW = window.innerWidth - 20;
-    const availH = window.innerHeight - hud.offsetHeight - 28;
-    const w = Math.max(280, Math.min(availW, availH * 16 / 9));
+    const hud = $('hud'), wrap = document.querySelector('.wrap');
+    const cs = getComputedStyle(wrap);
+    const availW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const fullH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const portrait = window.innerHeight > window.innerWidth;
+    hud.style.width = availW + 'px';
+    const availH = fullH - hud.offsetHeight - 8 - (coarse && portrait ? $('touch').offsetHeight + 8 : 0);
+    const clamp = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)) / 2) * 2;
+    let vw = W, vh = H;
+    if (coarse && portrait) { vw = 480; vh = clamp(vw * availH / availW, H, 780); }
+    else if (coarse) vw = clamp(H * availW / availH, 720, 1170);
+    const scale = Math.max(0.2, Math.min(availW / vw, availH / vh));
+    const w = vw * scale;
     $('stage').style.width = w + 'px';
-    $('stage').style.height = (w * 9 / 16) + 'px';
-    hud.style.width = w + 'px';
-    if (game) game.scale.refresh();
+    $('stage').style.height = vh * scale + 'px';
+    hud.style.width = (coarse ? availW : Math.max(280, w)) + 'px';
+    const changed = vw !== F.view.w || vh !== F.view.h;
+    F.view = { w: vw, h: vh };
+    if (!game || !game.isBooted) return;
+    if (changed) {
+      game.scale.setGameSize(vw, vh);
+      const scene = UI.scene();
+      if (scene && scene.sky) {
+        scene.applyView();
+        scene.cameras.main.setDeadzone(vw < 700 ? 40 : 140, 90);
+        scene.drawDarkness(0);
+      }
+    }
+    game.scale.refresh();
   }
+
+  let releaseTouch = () => {};
 
   function bindTouch() {
     // Steuerkreuz: linke oder rechte Hälfte, Finger darf zwischen den Hälften gleiten
@@ -827,11 +1122,28 @@
     pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture && pad.hasPointerCapture(e.pointerId)) fromEvent(e); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => pad.addEventListener(ev, padOff));
 
+    // Sprungtaste: gedrückt halten zum Gleiten, auch wenn der Finger etwas wegrutscht
     const jump = $('tJump');
-    const jOn = e => { e.preventDefault(); F.touch.jump = true; F.touch.queued = true; jump.classList.add('on'); };
-    const jOff = () => { F.touch.jump = false; jump.classList.remove('on'); };
-    jump.addEventListener('pointerdown', jOn);
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => jump.addEventListener(ev, jOff));
+    const fingers = new Set();
+    const jOff = e => {
+      fingers.delete(e.pointerId);
+      if (!fingers.size) { F.touch.jump = false; jump.classList.remove('on'); }
+    };
+    jump.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { jump.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+      fingers.add(e.pointerId);
+      F.touch.jump = true; F.touch.queued = true; jump.classList.add('on');
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => jump.addEventListener(ev, jOff));
+
+    releaseTouch = () => {
+      fingers.clear();
+      padOff();
+      F.touch.jump = F.touch.queued = false;
+      jump.classList.remove('on');
+    };
+    ['tPad', 'tJump'].forEach(id => $(id).addEventListener('contextmenu', e => e.preventDefault()));
   }
 
   function bindUI() {
@@ -850,6 +1162,8 @@
     window.addEventListener('keydown', e => {
       if (e.code === 'KeyP' || e.code === 'Escape') {
         if (UI.state === 'play') UI.pause(); else if (UI.state === 'pause') UI.resume();
+      } else if (e.code === 'KeyN') {
+        UI.setMusic(!F.Sound.musicOn);
       } else if (e.code === 'KeyM') {
         UI.setSound(!F.Sound.on);
       } else if (e.code === 'Enter' || e.code === 'NumpadEnter') {
@@ -862,19 +1176,27 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) UI.pause(); });
     window.addEventListener('blur', () => UI.pause());
     window.addEventListener('resize', layout);
+    window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+    document.querySelectorAll('.musicBtn').forEach(b => b.addEventListener('click', () => UI.setMusic(!F.Sound.musicOn)));
+    // Nach Unterbrechungen (Anruf, App-Wechsel) den Ton beim nächsten Tippen wecken
+    document.addEventListener('pointerdown', () => F.Sound.init(), true);
+    // Kein Zwei-Finger-Zoom beim Spielen
+    document.addEventListener('gesturestart', e => e.preventDefault());
     bindTouch();
   }
 
   function boot() {
     bindUI();
     UI.setSound(F.Sound.on);
+    UI.setMusic(F.Sound.musicOn);
     UI.showStart();
     layout();
     game = new P.Game({
       type: P.AUTO,
       parent: 'stage',
-      width: W,
-      height: H,
+      width: F.view.w,
+      height: F.view.h,
       backgroundColor: '#080b26',
       render: { roundPixels: true },
       physics: { default: 'arcade', arcade: { gravity: { x: 0, y: PHYS.gravity }, debug: false } },

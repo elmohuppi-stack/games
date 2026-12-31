@@ -18,6 +18,7 @@ Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo
 │   ├── asteroiden.html      Asteroiden-Abwehr
 │   ├── Fruchtfusion.html    Fruchtfusion
 │   ├── snake.html           Snake
+│   ├── snake/               Snake: levels.js (Kampagne) und engine.js (Spiellogik)
 │   ├── blockfall.html       Blockfall
 │   ├── ziegelbrecher.html   Ziegelbrecher
 │   ├── vier-in-einer-reihe.html Vier in einer Reihe
@@ -40,13 +41,13 @@ Sonnensystem und Periodensystem sind nach `science.elmarhepp.de` umgezogen (Repo
 
 | Spiel | Datei | Steuerung |
 |---|---|---|
-| Asteroiden-Abwehr | `games/asteroiden.html` | Pfeiltasten bewegen, Leertaste schießt, M schaltet den Sound an/aus, Enter startet |
-| Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, A schaltet den Auto-Modus (Früchte fallen nach Countdown von selbst), P pausiert |
-| Snake | `games/snake.html` | Pfeiltasten oder WASD, auf dem Handy wischen, P oder Leertaste pausiert, M schaltet den Sound an/aus |
-| Blockfall | `games/blockfall.html` | ← → bewegen, ↑/X und Z/Y drehen, ↓ schneller, Leertaste fallen lassen, C parken, P Pause, M Sound; auf dem Handy wischen, tippen, schnippen oder Knöpfe. Modi: Klassik, Sprint (40 Reihen auf Zeit), Entspannt (kein Game Over), Fünfer (Teile aus fünf Blöcken) |
-| Ziegelbrecher | `games/ziegelbrecher.html` | Maus oder ← →/A D bewegen, Klick/Leertaste schießt ab, P Pause, M Sound; auf dem Handy irgendwo wischen, Tippen schießt ab. 8 Level, Extras: B breiter, M mehr Bälle, L langsamer, F Feuerball, + Leben |
-| Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–7 direkt, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer) oder zu zweit |
-| Funke | `games/funke/index.html` | ← →/A D laufen, Leertaste/↑/W springen, in der Luft nochmal springen für den Doppelsprung (kostet Licht), P Pause, M Sound; auf dem Handy Steuerfeld und Sprungknopf. 3 Level, Laternen als Speicherpunkte, je 3 Sternsplitter pro Level |
+| Asteroiden-Abwehr | `games/asteroiden.html` | Pfeiltasten oder WASD bewegen, Leertaste schießt, B oder X zündet eine Bombe, P/Esc Pause, M Sound, Enter startet; auf dem Handy mit dem Finger ziehen (Feuer automatisch), Bombe unten rechts. Wellen mit Endgegner alle 5 Wellen, Waffen Fächer, Laser und Raketen, Schild, UFOs, Kombo |
+| Fruchtfusion | `games/Fruchtfusion.html` | Maus, Touch oder Pfeiltasten zielen, Klick oder Leertaste lässt fallen, H parkt eine Frucht, A Auto-Modus, P Pause, S schüttelt, E entfernt eine Frucht (Esc bricht ab). Tagesziele und Leiste mit der Fruchtfolge |
+| Snake | `games/snake.html` (+ `games/snake/`) | Pfeiltasten oder WASD, P oder Leertaste pausiert, Esc Pause bzw. Menü, M Sound; auf dem Handy wischen oder Steuerkreuz. Kampagne mit 15 Leveln und Sternen, Klassik, Endlos, Zeitjagd; Power-ups, Giftfrucht, Kombo, Rivalenschlange |
+| Blockfall | `games/blockfall.html` | ← → bewegen, ↑/X und Z/Y drehen, ↓ schneller, Leertaste fallen lassen, C parken, P Pause, M Sound; auf dem Handy wischen, tippen, schnippen oder Knöpfe. Modi: Klassik, Sprint (40 Reihen auf Zeit), Entspannt (kein Game Over), Fünfer (Teile aus fünf Blöcken), Ultra (2 Minuten), Aufstieg (Reihen wachsen von unten nach). Kombo-, Back-to-Back- und T-Spin-Wertung, wählbare Startstufe |
+| Ziegelbrecher | `games/ziegelbrecher.html` | Maus oder ← →/A D bewegen, Klick/Leertaste schießt ab, P Pause, M Sound; auf dem Handy irgendwo wischen, Tippen schießt ab. 24 Level mit Auswahl und Sternen, 3 Bosse, Spreng-, Wander- und Nachwachssteine. Extras: breiter, mehr Bälle, langsamer, Feuerball, Leben, Laser, Fangschläger; schlechte: schmal, Tempo |
+| Vier in einer Reihe | `games/vier-in-einer-reihe.html` | Klick/Tippen in eine Spalte, ← → wählen und Enter einwerfen, 1–9 direkt, P zieht in PopOut einen Stein heraus, T Tipp, Rücktaste nimmt zurück, N neues Spiel, M Sound. Gegen Computer (Leicht, Mittel, Schwer, Meister) oder zu zweit; Varianten 7×6, 9×7 und PopOut; Best of 5 |
+| Funke | `games/funke/index.html` | ← →/A D laufen, Leertaste/↑/W springen, in der Luft nochmal für den Doppelsprung (kostet Licht), Sprung halten zum Gleiten, P Pause, M Sound, N Musik; auf dem Handy Steuerfeld und Sprungknopf. 6 Level mit Bestzeiten, bewegliche und bröckelnde Plattformen, Boss, Laternen als Speicherpunkte, je 3 Sternsplitter pro Level |
 | Oliversum | `games/oliversum/index.html` | Nur Tastatur oder Maus als Steuerknüppel, alle Tasten in den Einstellungen änderbar. Schweben: WASD bewegen, Shift/Strg hoch/runter, Q/E drehen. Leertaste Flug: Shift/Strg Schub, W/S nicken, A/D gieren, Q/E rollen. V Ganzkontrolle (WASDQE drehen, IJKLUO verschieben), Caps Lock hält Tasten fest, F bremst, N Notruf, Esc Pause. Kein Touch |
 | Frontier | `games/elmos-sky/index.html` | W A S D gehen, Maus umsehen, Shift rennen, Leertaste springen, V Ansicht, Mausrad Kameraabstand, E ins Schiff ein- und aussteigen, F Scan-Puls, E halten analysieren, TAB Codex. Im Schiff: G starten und landen, W/S Schub, Maus lenkt, Leertaste/C steigen/sinken, A/D seitwärts, Q/E rollen, Shift Boost, X bremsen, L Landeautomatik, H künstlicher Horizont, N zweimal Notruf (zurück zur Absturzstelle); der Mond Pip ist anfliegbar und begehbar; im All T wählt ein Ziel, M zeigt die Systemkarte, Shift halten: Pulsantrieb zum Ziel (auch zu Esse, Dorn und Glas), Esc Pause mit Einstellungen (Ton, Lautstärke, FPS, Planetengröße). Kein Touch |
 | Mein Planet | `games/benweltall/index.html` | W/S laufen, A/D drehen, Shift rennen, Leertaste springen, V erste/dritte Person, Mausrad Kameraabstand, + − oder 1–4 Planetengröße. Kein Touch |

@@ -526,6 +526,88 @@
     }
   }
 
+  // ---------------------------------------------- Schwebende und morsche Äste
+  function drawPlank(ctx, w, crumble) {
+    const g = ctx.createLinearGradient(0, 2, 0, 16);
+    g.addColorStop(0, crumble ? '#8a7560' : '#7a5544'); g.addColorStop(1, crumble ? '#453a34' : '#3d2822');
+    ctx.fillStyle = g;
+    ctx.fillRect(1, 2, w - 2, 13);
+    ctx.fillStyle = crumble ? '#c9a86a' : '#8ff4ff';
+    ctx.fillRect(2, 1, w - 4, 2.5);
+    ctx.strokeStyle = 'rgba(20, 12, 10, 0.75)'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (crumble) {
+      ctx.moveTo(9, 3); ctx.lineTo(13, 8); ctx.lineTo(10, 15);
+      ctx.moveTo(22, 3); ctx.lineTo(20, 9); ctx.lineTo(24, 14);
+    } else {
+      for (let x = 10; x < w - 10; x += 18) { ctx.moveTo(x, 8); ctx.lineTo(x + 9, 9); }
+    }
+    ctx.stroke();
+    if (!crumble) [14, w / 2, w - 14].forEach(x => glowDot(ctx, x, 15, 3.5, 'rgba(140, 240, 255, 0.9)'));
+  }
+
+  // ------------------------------------------------------------ Fadenspinne
+  // Frame 40×30
+  function drawSpider(ctx, f) {
+    ctx.strokeStyle = '#8d76b8'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 4; i++) {
+        const y = 10 + i * 4, spread = f ? 3 : 0;
+        ctx.beginPath(); ctx.moveTo(20 + s * 6, y);
+        ctx.quadraticCurveTo(20 + s * 15, y - 8 + i * 2, 20 + s * (17 - spread), y + 2 + i * 1.5);
+        ctx.stroke();
+      }
+    }
+    ellipse(ctx, 20, 14, 10, 11);
+    ctx.fillStyle = radial(ctx, 17, 9, 15, [[0, '#7a5a9c'], [1, '#2c1d44']]);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200, 170, 255, 0.7)'; ctx.lineWidth = 1; ctx.stroke();
+    for (const s of [-1, 1]) {
+      glowDot(ctx, 20 + s * 4, 19, 4.5, 'rgba(255, 90, 140, 0.95)');
+      ctx.beginPath(); ctx.arc(20 + s * 4, 19, 1.4, 0, TAU); ctx.fillStyle = '#ffe0ea'; ctx.fill();
+    }
+  }
+
+  // ----------------------------------------------------------- Schattenkauz
+  // Frame 96×72: 0/1 fliegen, 2 benommen
+  function drawOwl(ctx, f) {
+    const cx = 48, stun = f === 2;
+    const wy = stun ? 26 : f === 0 ? -16 : 12;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + s * 14, 30);
+      ctx.quadraticCurveTo(cx + s * 34, 24 + wy, cx + s * 47, 34 + wy);
+      ctx.quadraticCurveTo(cx + s * 38, 40 + wy * 0.5, cx + s * 34, 48 + wy * 0.4);
+      ctx.quadraticCurveTo(cx + s * 26, 46, cx + s * 14, 52);
+      ctx.closePath();
+      ctx.fillStyle = '#372a5a'; ctx.fill();
+      ctx.strokeStyle = 'rgba(180, 150, 240, 0.7)'; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    // Ohren und Körper
+    ctx.fillStyle = '#453470';
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(cx + s * 7, 16); ctx.lineTo(cx + s * 19, 3); ctx.lineTo(cx + s * 20, 24); ctx.closePath(); ctx.fill();
+    }
+    ellipse(ctx, cx, 40, 23, 28);
+    ctx.fillStyle = radial(ctx, cx - 6, 28, 38, [[0, '#6a519c'], [1, '#251a40']]);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(180, 150, 240, 0.6)'; ctx.stroke();
+    ctx.strokeStyle = 'rgba(190, 165, 240, 0.45)';
+    [[-8, 48], [8, 48], [0, 55], [-12, 58], [12, 58]].forEach(([dx, y]) => { ctx.beginPath(); ctx.arc(cx + dx, y, 4, 0.2, Math.PI - 0.2); ctx.stroke(); });
+    for (const s of [-1, 1]) {
+      const x = cx + s * 10;
+      ctx.beginPath(); ctx.arc(x, 29, 9.5, 0, TAU); ctx.fillStyle = '#d9ccff'; ctx.fill();
+      if (stun) {
+        ctx.strokeStyle = '#2a1d44'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 4, 25); ctx.lineTo(x + 4, 33); ctx.moveTo(x + 4, 25); ctx.lineTo(x - 4, 33); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(x, 29, 5.5, 0, TAU); ctx.fillStyle = '#ff4f8a'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, 29, 2.4, 0, TAU); ctx.fillStyle = '#1a0c26'; ctx.fill();
+      }
+    }
+    ctx.beginPath(); ctx.moveTo(cx - 4, 35); ctx.lineTo(cx + 4, 35); ctx.lineTo(cx, 44); ctx.closePath(); ctx.fillStyle = '#ffc95a'; ctx.fill();
+  }
+
   // ------------------------------------------------------------ Aufbau
   F.makeTextures = function (scene) {
     const P = window.Phaser;
@@ -537,6 +619,11 @@
     sheet(scene, 'lantern', 28, 56, 2, (ctx, i) => drawLantern(ctx, i === 1));
     sheet(scene, 'flower', 56, 96, 2, (ctx, i) => drawFlower(ctx, i === 1));
     sheet(scene, 'deco', 32, 24, 4, (ctx, i) => drawDeco(ctx, i));
+
+    sheet(scene, 'spider', 40, 30, 2, (ctx, i) => drawSpider(ctx, i));
+    sheet(scene, 'owl', 96, 72, 3, (ctx, i) => drawOwl(ctx, i));
+    canvasTex(scene, 'mover', 96, 20, ctx => drawPlank(ctx, 96, false));
+    canvasTex(scene, 'crumble', 32, 20, ctx => drawPlank(ctx, 32, true));
 
     canvasTex(scene, 'tiles', 32 * 13, 32, ctx => drawTiles(ctx));
     scene.textures.get('tiles').setFilter(P.Textures.FilterMode.NEAREST);
